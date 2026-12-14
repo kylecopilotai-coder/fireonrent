@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FIRE on Rent: Rental Property FIRE Calculator for Landlords</title>
+<link rel="canonical" href="https://fireonrent.com/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%230f766e%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22 font-weight=%22bold%22%3EFR%3C/text%3E%3C/svg%3E">
+<meta name="description" content="A free FIRE calculator for landlords. Add up to 20 rental properties, mortgages, Social Security, pensions, annuities, royalties and gig income to see how much you really need saved to retire early.">
+<link rel="stylesheet" href="styles.css">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2861376443119136"
+     crossorigin="anonymous"></script>
+<!--
+  ADS: once Google AdSense approves the site, paste the AdSense <script> tag it gives you
+  here, then set ADS.enabled = true and fill in the slot ids at the top of app.js.
+-->
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./">FIRE on <span>Rent</span></a>
+    <nav><a href="#calculator">Calculator</a><a href="#why">Why 25x is wrong for landlords</a><a href="articles.html">Articles</a><a href="#faq">FAQ</a></nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>The FIRE calculator for people with rental income</h1>
+    <p>The usual calculators tell you to save 25 times your spending. If rentals, a pension or other income already cover part of your bills, you need far less. Add your properties and income streams to see your real number.</p>
+  </div>
+</section>
+
+<div class="wrap"><div class="ad-slot" data-slot="top"></div></div>
+
+<main id="calculator" class="wrap layout">
+  <div class="inputs">
+
+    <section class="card">
+      <h2><span class="step">1</span> You</h2>
+      <div class="grid">
+        <label>Current age<input type="number" data-k="age" min="18" max="90"></label>
+        <label>Plan until age<input type="number" data-k="planAge" min="60" max="110"></label>
+        <label>Invested savings now<input type="text" inputmode="numeric" class="money" data-k="portfolio"></label>
+        <label>Saved per year until you retire <small>include rental cash flow you reinvest</small><input type="text" inputmode="numeric" class="money" data-k="savings"></label>
+      </div>
+      <h3 class="sub">Spending</h3>
+      <div class="grid">
+        <label>Yearly spending in retirement <small>today's $, including your home mortgage</small><input type="text" inputmode="numeric" class="money" data-k="spending"></label>
+        <label>Spending rises with inflation?<select data-k="spendingInflation"><option value="yes">Yes, keep up with inflation</option><option value="no">No, stays the same dollar amount</option></select></label>
+        <label>Home mortgage payment / month <small>principal + interest only</small><input type="text" inputmode="numeric" class="money" data-k="homeMortgage"></label>
+        <label>Years left on home mortgage<input type="number" data-k="homeYears" min="0" max="40"></label>
+      </div>
+      <p class="hint small">Your home mortgage payment doesn't rise with inflation, and your spending drops by that amount once it's paid off. Property tax and insurance on your home stay in your spending.</p>
+      <div id="spendChanges"></div>
+      <button type="button" class="add" id="addSpendChange">+ Add a spending change (kids leave home, car paid off, Medicare…)</button>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">2</span> Rental properties <small class="count" id="propCount"></small></h2>
+      <p class="hint">One entry per property. A duplex or small apartment building is one entry with several units. Enter today's rents and costs.</p>
+      <div id="properties"></div>
+      <button type="button" class="add" id="addProperty">+ Add a property</button>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">3</span> Other income</h2>
+      <p class="hint">Social Security, pensions, annuities, royalties, gig work or anything else that pays you without touching your savings.</p>
+      <div id="incomes"></div>
+      <button type="button" class="add" id="addIncome">+ Add an income stream</button>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">4</span> Taxes <small>estimates</small></h2>
+      <div class="grid">
+        <label>Filing status<select data-k="tax.status"><option value="single">Single</option><option value="married">Married filing jointly</option></select></label>
+        <label>State<select data-k="tax.state" id="stateSelect"></select></label>
+        <label>State tax rate override <small>% — leave blank to use our estimate</small><input type="number" data-k="tax.stateRate" step="0.1" min="0" max="15" id="stateRate"></label>
+        <label>Taxable share of portfolio withdrawals <small>% — lower if you hold Roth or after-tax money</small><input type="number" data-k="tax.withdrawalTaxable" min="0" max="100"></label>
+      </div>
+      <p class="hint">Federal brackets are 2026 figures. State rates are rough effective estimates and don't include city or county taxes.</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">5</span> Assumptions</h2>
+      <div class="grid">
+        <label>Investment return <small>% per year</small><input type="number" data-k="returnRate" step="0.1"></label>
+        <label>Inflation <small>% per year</small><input type="number" data-k="inflation" step="0.1"></label>
+        <label>Rent growth <small>% per year</small><input type="number" data-k="rentGrowth" step="0.1"></label>
+        <label>Property expense growth <small>% per year</small><input type="number" data-k="expenseGrowth" step="0.1"></label>
+        <label>Safe withdrawal rate <small>% — used for "your FI number"</small><input type="number" data-k="swr" step="0.1"></label>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <button type="button" id="loadExample">Load example</button>
+      <button type="button" id="resetAll">Start blank</button>
+      <span class="saved" id="savedNote">Saved in this browser</span>
+    </div>
+  </div>
+
+  <aside class="results" id="results">
+    <section class="card result-card">
+      <h2>Your results</h2>
+      <div class="kpi big"><span>You can retire at age</span><strong id="fiAge">–</strong><em id="fiYear"></em></div>
+      <div class="compare">
+        <div class="kpi"><span>Your FI number</span><strong id="fiNumber">–</strong><em>savings needed to retire today</em></div>
+        <div class="kpi muted"><span>The usual "25x" number</span><strong id="classicNumber">–</strong><em>what other calculators say</em></div>
+      </div>
+      <p class="insight" id="insight"></p>
+      <table class="mini">
+        <tbody>
+          <tr><td>Yearly spending</td><td id="tSpend"></td></tr>
+          <tr><td>Net rental cash flow</td><td id="tRent"></td></tr>
+          <tr><td>Other income</td><td id="tOther"></td></tr>
+          <tr><td>Estimated taxes</td><td id="tTax"></td></tr>
+          <tr class="total"><td>Gap your savings must cover</td><td id="tGap"></td></tr>
+        </tbody>
+      </table>
+      <p class="fine">Today's dollars. Not financial advice.</p>
+    </section>
+    <section class="card recent-articles">
+      <h2>Recent articles</h2>
+      <ul>
+        <li><a href="how-many-rental-properties-to-retire.html">How many rental properties do you need to retire?</a><span>6 min read</span></li>
+        <li><a href="25x-rule-rental-properties-net-rent.html">The 25× FIRE rule misses what rental properties can do</a><span>5 min read</span></li>
+        <li><a href="why-25x-rule-misleads-landlords.html">Why the 25× rule can mislead you when you own rental properties</a><span>5 min read</span></li>
+      </ul>
+      <a class="all" href="articles.html">See all articles →</a>
+    </section>
+    <div class="ad-slot" data-slot="side"></div>
+  </aside>
+</main>
+
+<section class="wrap charts">
+  <div class="card">
+    <h2>Where your retirement money comes from</h2>
+    <p class="hint">Each bar is one year of retirement in today's dollars. The line is your spending. Watch the savings slice shrink as mortgages are paid off and other income starts.</p>
+    <div id="incomeChart" class="chart"></div>
+    <div class="legend"><span class="l-rent">Rental cash flow</span><span class="l-other">Other income</span><span class="l-draw">From savings</span><span class="l-spend">Spending</span></div>
+  </div>
+  <div class="card">
+    <h2>Your savings over time</h2>
+    <div id="portfolioChart" class="chart"></div>
+    <ul class="milestones" id="milestones"></ul>
+  </div>
+  <div class="card">
+    <details>
+      <summary>Year-by-year table</summary>
+      <div class="table-scroll"><table class="years" id="yearTable"></table></div>
+    </details>
+  </div>
+</section>
+
+<div class="wrap"><div class="ad-slot" data-slot="inline"></div></div>
+
+<article class="wrap prose" id="why">
+  <h2>Why the 25x rule is wrong for landlords</h2>
+  <p>The 25x rule comes from the 4% rule: if you withdraw 4% of your savings each year, a portfolio has historically lasted about 30 years. So you need 25 times what you spend. That math assumes every dollar of retirement spending comes out of stocks and bonds.</p>
+  <p>Rental income changes that. If you spend $60,000 a year and your properties net $36,000 after expenses and mortgages, your savings only have to cover the other $24,000. At 4%, that's $600,000, not $1.5 million.</p>
+  <h3>Mortgage payoffs move your retirement date</h3>
+  <p>A rental's cash flow jumps the month its mortgage is paid off. Generic calculators can't see that. This one tracks each loan, so you can see the year your income gap shrinks and plan to bridge the years before it.</p>
+  <h3>Other income counts too</h3>
+  <p>Social Security, pensions, annuities, book or music royalties and part-time gig work all reduce what your savings must cover. Add each one with the age it starts and stops, whether it rises with inflation, and how much of it is taxed.</p>
+  <h3>How we calculate your retirement age</h3>
+  <p>For each possible retirement age, the calculator simulates every year until your planning age: rents grow, expenses grow, loans amortize, income streams start and stop, and taxes are estimated. Your savings cover whatever is left. The earliest age where your savings never run out is your retirement age.</p>
+  <h3>Read more from FIRE on Rent</h3>
+  <div class="article-list">
+    <a class="article-card" href="how-many-rental-properties-to-retire.html">
+      <span class="tag">Retirement math</span>
+      <h3>How Many Rental Properties Do You Need to Retire?</h3>
+      <p>Turn your retirement budget into a property count: the income gap, net cash flow per door, and what happens in a lean year.</p>
+      <span class="more">Read article · 6 min →</span>
+    </a>
+    <a class="article-card" href="25x-rule-rental-properties-net-rent.html">
+      <span class="tag">Rental cash flow</span>
+      <h3>The 25× FIRE Rule Misses What Rental Properties Can Do</h3>
+      <p>How dependable net rent shrinks the portfolio you need, with a duplex example showing what a rent increase is worth in portfolio dollars.</p>
+      <span class="more">Read article · 5 min →</span>
+    </a>
+    <a class="article-card" href="why-25x-rule-misleads-landlords.html">
+      <span class="tag">FIRE basics</span>
+      <h3>Why the 25× Rule Can Mislead You When You Own Rental Properties</h3>
+      <p>Three common mistakes landlords make with the 25× rule, and how to count rent, equity and expenses in the right place.</p>
+      <span class="more">Read article · 5 min →</span>
+    </a>
+  </div>
+  <p><a href="articles.html">See all articles →</a></p>
+</article>
+
+<section class="wrap prose" id="faq">
+  <h2>Questions</h2>
+  <details><summary>Is this financial advice?</summary><p>No. It's an educational estimate built on simple assumptions. Talk to a licensed financial planner or tax professional before making decisions.</p></details>
+  <details><summary>How are taxes estimated?</summary><p>Federal tax uses the 2026 brackets and standard deduction, rising with inflation. State tax uses one rough effective rate per state, which you can override. Rental income is taxed after operating expenses, mortgage interest and straight-line depreciation (80% of the purchase price over 27.5 years). Rental losses are not carried forward, and Social Security taxation uses the share you enter.</p></details>
+  <details><summary>What's included in rental expenses?</summary><p>Vacancy, property management (a share of collected rent), maintenance and capital expenses (a share of gross rent), plus property tax, insurance and any other yearly costs like HOA fees or utilities you pay.</p></details>
+  <details><summary>Where is my data stored?</summary><p>Only in your own browser. Nothing you enter is sent to us.</p></details>
+  <details><summary>What isn't modeled yet?</summary><p>Selling or buying properties, refinancing, depreciation recapture, market ups and downs, and health insurance costs before Medicare. Those may come in a future version.</p></details>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>FIRE on Rent is a free educational tool. Results are estimates, not financial, tax or legal advice.</p>
+    <p><a href="articles.html">Articles</a> · <a href="about.html">About</a> · <a href="contact.html">Contact</a> · <a href="privacy.html">Privacy policy</a></p>
+  </div>
+</footer>
+
+<script src="taxdata.js"></script>
+<script src="calc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
