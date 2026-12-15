@@ -73,7 +73,7 @@
     return inp;
   }
   function pctBox(obj, key, label, after) {
-    var inp = h("input", { type: "number", min: 0, max: 100, step: 0.5, value: obj[key] == null ? "" : obj[key], "aria-label": label });
+    var inp = h("input", { type: "number", min: 0, max: 100, step: 0.1, value: obj[key] == null ? "" : obj[key], "aria-label": label });
     inp.addEventListener("input", function () {
       obj[key] = inp.value === "" ? "" : Math.min(100, Math.max(0, Number(inp.value)));
       edited(); if (after) after();
@@ -104,6 +104,17 @@
   }
 
   // ---- Next-year budget -----------------------------------------------------
+  // Where a prefilled assumption came from, e.g. "from 2026 actual". Typing in the box clears it.
+  function sourceNote(key) {
+    var src = data.budgetSources && data.budgetSources[key];
+    return h("span", { class: "src-note", id: "src-" + key, text: src ? " · from " + src : "" });
+  }
+  function typed(key) {
+    return function () {
+      if (data.budgetSources && data.budgetSources[key]) { delete data.budgetSources[key]; var el = $("#src-" + key); if (el) el.textContent = ""; }
+      updateBudget();
+    };
+  }
   var BUDGET_COSTS = [
     ["admin", "Admin and bank fees", "per year"],
     ["grounds", "Grounds and snow", "per year"],
@@ -128,19 +139,61 @@
 
     var grid = $("#budgetInputs"); grid.innerHTML = "";
     var yr = h("input", { type: "number", min: 2000, max: 2100, value: b.year, "aria-label": "Budget year" });
-    yr.addEventListener("input", function () { b.year = yr.value === "" ? "" : Number(yr.value); edited(); updateBudget(); });
+    yr.addEventListener("input", function () { b.year = yr.value === "" ? "" : Number(yr.value); edited(); updateBudget(); renderFinalize(); });
     grid.appendChild(h("label", null, ["Budget year", yr]));
-    grid.appendChild(h("label", null, ["Vacancy and collection loss ", h("small", { text: "% of scheduled rent" }), pctBox(b, "vacancyPct", "Vacancy percent", updateBudget)]));
-    grid.appendChild(h("label", null, ["Management fee ", h("small", { text: "% of rent collected, 0 if you self-manage" }), pctBox(b, "mgmtPct", "Management percent", updateBudget)]));
+    grid.appendChild(h("label", null, ["Vacancy and collection loss ", h("small", null, ["% of scheduled rent", sourceNote("vacancyPct")]), pctBox(b, "vacancyPct", "Vacancy percent", typed("vacancyPct"))]));
+    grid.appendChild(h("label", null, ["Management fee ", h("small", null, ["% of rent collected, 0 if you self-manage", sourceNote("mgmtPct")]), pctBox(b, "mgmtPct", "Management percent", typed("mgmtPct"))]));
     BUDGET_COSTS.forEach(function (c) {
-      grid.appendChild(h("label", null, [c[1] + " ", h("small", { text: c[2] + " · " + tag(C.BUDGET_LINES[c[0]]) }), moneyBox(b, c[0], c[1], updateBudget)]));
+      grid.appendChild(h("label", null, [c[1] + " ", h("small", null, [c[2] + " · " + tag(C.BUDGET_LINES[c[0]]), sourceNote(c[0])]), moneyBox(b, c[0], c[1], typed(c[0]))]));
     });
-    grid.appendChild(h("label", null, ["Mortgage payment ", h("small", { text: "per month, the full amount the bank takes" }), moneyBox(b, "mortgageMonthly", "Mortgage payment", updateBudget)]));
-    grid.appendChild(h("label", null, ["Capital reserve ", h("small", { text: "per year, set aside for roofs, furnaces and other big items" }), moneyBox(b, "capitalReserve", "Capital reserve", updateBudget)]));
+    grid.appendChild(h("label", null, ["Mortgage payment ", h("small", null, ["per month, the full amount the bank takes", sourceNote("mortgageMonthly")]), moneyBox(b, "mortgageMonthly", "Mortgage payment", typed("mortgageMonthly"))]));
+    grid.appendChild(h("label", null, ["Capital reserve ", h("small", null, ["per year, set aside for roofs, furnaces and other big items", sourceNote("capitalReserve")]), moneyBox(b, "capitalReserve", "Capital reserve", typed("capitalReserve"))]));
     updateBudget();
+    renderFinalize();
   }
   $("#addUnit").addEventListener("click", function () {
     data.budget.units.push({ label: "Unit " + (data.budget.units.length + 1), rent: "" }); edited(); renderBudget();
+  });
+
+  // ---- Finalize ---------------------------------------------------------------
+  function fmtDate(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+    return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
+  }
+  function renderFinalize() {
+    var y = Number(data.budget.year), ok = /^\d{4}$/.test(String(data.budget.year));
+    var done = ok && C.finalizedFor(data, y), earlier = ok && C.lastFinalizedBefore(data, y);
+    var fin = $("#finalizeBudget"), next = $("#startNextBudget"), fill = $("#fillFromPrior");
+    fin.disabled = !ok;
+    fin.textContent = done ? "Finalize " + y + " again" : "Finalize the " + (ok ? y : "") + " budget";
+    next.hidden = !done; next.textContent = "Start the " + (y + 1) + " budget";
+    fill.hidden = !!done || !earlier;
+    $("#finalizeHint").textContent = !ok ? "Set a budget year first."
+      : done ? "Your " + y + " budget is finalized and a copy is kept in your file. Start the " + (y + 1) + " budget and its assumptions fill in from your records."
+      : earlier ? "Fill in from prior years sets these assumptions from your records for " + (y - 1) + " where you have at least " + C.MIN_MONTHS + " months, and from your " + earlier.year + " budget where you don't. Repairs, grounds, other costs and the capital reserve average up to three years. Rents stay as you typed them."
+      : "When this budget is final, finalize it. Your file keeps a copy, and from then on each new year's assumptions fill in from your prior years.";
+    var list = $("#finalizedList"); list.innerHTML = "";
+    (data.finalized || []).slice().reverse().forEach(function (f) {
+      var r = C.budget(f.budget);
+      list.appendChild(h("li", null, [h("span", { text: f.year + " budget, finalized " + fmtDate(f.finalizedAt) }), h("strong", { text: money(r.margin) + " margin" })]));
+    });
+  }
+  $("#finalizeBudget").addEventListener("click", function () {
+    var y = data.budget.year;
+    if (C.finalizedFor(data, y) && !confirm("Replace the finalized copy of your " + y + " budget with what's on screen now?")) return;
+    if (!C.finalize(data)) return;
+    edited(); renderFinalize();
+    setStatus("Finalized the " + y + " budget. Download your file to keep it.", "warn");
+  });
+  $("#startNextBudget").addEventListener("click", function () {
+    var p = C.startNext(data);
+    edited(); renderBudget();
+    setStatus("Started the " + data.budget.year + " budget from your " + (p ? p.base : "") + " budget and your records. Check each assumption, then download your file.", "warn");
+  });
+  $("#fillFromPrior").addEventListener("click", function () {
+    if (!confirm("Replace the assumptions for " + data.budget.year + " with numbers from your prior years? Rents stay as they are.")) return;
+    C.applyPrefill(data);
+    edited(); renderBudget();
   });
 
   function lastFullYear() {

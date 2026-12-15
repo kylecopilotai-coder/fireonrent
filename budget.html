@@ -75,6 +75,16 @@
           <div class="grid" id="budgetInputs"></div>
           <p class="hint small">Leave out the security deposits you hold. They belong to your tenants, not your budget.</p>
         </section>
+        <section class="card" id="finalizeCard">
+          <h2>Finalize</h2>
+          <p class="hint" id="finalizeHint"></p>
+          <div class="finalize-bar">
+            <button type="button" id="finalizeBudget"></button>
+            <button type="button" id="startNextBudget" hidden></button>
+            <button type="button" id="fillFromPrior" hidden>Fill in from prior years</button>
+          </div>
+          <ul class="by-cat finalized-list" id="finalizedList"></ul>
+        </section>
       </div>
       <section class="card">
         <h2>Budget for <span id="budgetYearLabel"></span></h2>
