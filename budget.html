@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rental Operating Budget | FIRE on Rent</title>
+<meta name="description" content="A rental property operating budget that runs in your browser: next-year budget, monthly history, annual snapshot and owner ledger. Your numbers never leave your device.">
+<!-- Early preview shared by link only, so search engines are asked not to list it yet. -->
+<meta name="robots" content="noindex">
+<!-- No ads, analytics or other outside scripts on this page, on purpose. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'self'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%230f766e%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22 font-weight=%22bold%22%3EFR%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="budget.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./">FIRE on <span>Rent</span></a>
+    <nav><a href="./#calculator">Calculator</a><a href="articles.html">Articles</a></nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>Rental operating budget</h1>
+    <p>Plan next year, track each month, and keep an owner ledger for one property. Your numbers stay on your device: when you're done, download your file, and load it next time.</p>
+  </div>
+</section>
+
+<main class="wrap budget-page">
+  <section class="card file-bar" aria-label="Your file">
+    <div class="file-title">
+      <span class="eyebrow">Property</span>
+      <strong id="propTitle">Your property</strong>
+    </div>
+    <div class="file-actions">
+      <button type="button" class="primary" id="downloadFile">Download my file</button>
+      <button type="button" id="loadFile">Load my file</button>
+      <input type="file" id="filePicker" accept=".fireonrent,application/json" hidden>
+      <button type="button" id="exportCSV" title="Download the tab you're looking at as a spreadsheet file">Export this tab (CSV)</button>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" id="loadSample">Load sample</button>
+      <button type="button" id="startBlank">Start blank</button>
+    </div>
+    <p id="fileStatus" class="file-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="card privacy-note">
+    <h2>Where your numbers go</h2>
+    <p>Nowhere. Everything you type stays in this browser tab, and all the math runs on your device. This site doesn't keep a copy, doesn't use cookies or browser storage for this page, and has no ads or tracking here.</p>
+    <p><strong>Download my file</strong> puts a small <code>.fireonrent</code> file on your own computer or phone. <strong>Load my file</strong> reads it back on your device; it isn't uploaded. If you close this page without downloading, your changes are gone and we can't recover them.</p>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Budget sections">
+    <button type="button" class="tab" role="tab" data-tab="budget" aria-controls="panel-budget">Next-year budget</button>
+    <button type="button" class="tab" role="tab" data-tab="history" aria-controls="panel-history">Monthly history</button>
+    <button type="button" class="tab" role="tab" data-tab="snapshot" aria-controls="panel-snapshot">Annual snapshot</button>
+    <button type="button" class="tab" role="tab" data-tab="ledger" aria-controls="panel-ledger">Owner ledger</button>
+    <button type="button" class="tab" role="tab" data-tab="property" aria-controls="panel-property">Property</button>
+  </div>
+
+  <!-- Next-year budget -->
+  <section class="panel" id="panel-budget" role="tabpanel">
+    <div class="budget-layout">
+      <div>
+        <section class="card">
+          <h2>Rents</h2>
+          <p class="hint">One line per unit, at the rent on the lease for the budget year.</p>
+          <div id="unitRows"></div>
+          <button type="button" class="add" id="addUnit">+ Add a unit</button>
+        </section>
+        <section class="card">
+          <h2>Assumptions</h2>
+          <div class="grid" id="budgetInputs"></div>
+          <p class="hint small">Leave out the security deposits you hold. They belong to your tenants, not your budget.</p>
+        </section>
+      </div>
+      <section class="card">
+        <h2>Budget for <span id="budgetYearLabel"></span></h2>
+        <div class="kpis">
+          <div class="kpi"><span>Operating margin before debt</span><strong id="kpiMargin">–</strong><em>per year</em></div>
+          <div class="kpi"><span>Cash after debt and reserve</span><strong id="kpiCash">–</strong><em>per month</em></div>
+          <div class="kpi"><span>Operating costs</span><strong id="kpiRatio">–</strong><em>of effective rent</em></div>
+        </div>
+        <div class="table-scroll">
+          <table class="sheet" id="budgetTable">
+            <thead><tr><th></th><th>Per month</th><th>Per year</th><th id="lastYearHead">Last full year</th><th>Sched. E line</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="hint small" id="budgetNote"></p>
+        <p class="hint small tax-note">The Sched. E column shows which line of IRS Schedule E each cost usually goes on. These tags are a starting point, not tax advice. Have a tax professional double-check them before you file.</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- Monthly history -->
+  <section class="panel" id="panel-history" role="tabpanel" hidden>
+    <section class="card">
+      <h2>Monthly history</h2>
+      <p class="hint">What actually happened each month, newest first. Leave a box blank if you don't know it; blank means unknown, not zero. If a manager collects rent for you, payouts to you and money you put in are transfers between you and the manager, so they aren't counted as income or costs.</p>
+      <p class="hint" id="historyEmpty" hidden>No months yet.</p>
+      <div class="table-scroll"><table class="sheet entry" id="historyTable"></table></div>
+      <button type="button" class="add" id="addMonth">+ Add a month</button>
+    </section>
+  </section>
+
+  <!-- Annual snapshot -->
+  <section class="panel" id="panel-snapshot" role="tabpanel" hidden>
+    <section class="card">
+      <h2>Annual snapshot</h2>
+      <p class="hint">Your monthly history added up by year, so you can compare years side by side. A year marked "part" doesn't have all 12 months yet.</p>
+      <p class="hint" id="snapshotEmpty" hidden>Add months on the Monthly history tab to see your years here.</p>
+      <div class="table-scroll"><table class="sheet" id="snapshotTable"></table></div>
+    </section>
+  </section>
+
+  <!-- Owner ledger -->
+  <section class="panel" id="panel-ledger" role="tabpanel" hidden>
+    <div class="budget-layout">
+      <section class="card">
+        <h2>Owner ledger</h2>
+        <p class="hint">Every payment in and out, copied from your manager's statement, your bank or your own bills. Payouts to you and money you put in are listed but kept out of the income and cost totals.</p>
+        <label class="inline">Show <select id="ledgerYear" aria-label="Year to show"></select></label>
+        <p class="hint" id="ledgerEmpty" hidden>No entries yet.</p>
+        <div class="table-scroll">
+          <table class="sheet entry" id="ledgerTable">
+            <thead><tr><th>Date</th><th>Category</th><th>Schedule E line</th><th>Unit</th><th>Description</th><th>Cash in</th><th>Cash out</th><th>Source</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <button type="button" class="add" id="addEntry">+ Add an entry</button>
+      </section>
+      <section class="card">
+        <h2>Totals</h2>
+        <div class="kpis two">
+          <div class="kpi"><span>Cash in</span><strong id="ledgerIn">–</strong></div>
+          <div class="kpi"><span>Cash out</span><strong id="ledgerOut">–</strong></div>
+        </div>
+        <div class="kpi net"><span>Net, before transfers</span><strong id="ledgerNet">–</strong></div>
+        <ul class="by-cat" id="ledgerByCat"></ul>
+        <p class="hint small">Grey lines are transfers between you and your manager.</p>
+      </section>
+      <section class="card">
+        <h2>Schedule E lines <small id="seYear"></small></h2>
+        <p class="hint small tax-note">Each entry is tagged with the IRS Schedule E line it usually goes on, so your tax preparer has less to sort. The tags are a starting point, not tax advice. Have a tax professional double-check them before you file. You can change any entry's line in the ledger.</p>
+        <div class="kpis two">
+          <div class="kpi"><span>Rents received (line 3)</span><strong id="seIncome">–</strong></div>
+          <div class="kpi"><span>Expenses, lines 5 to 19</span><strong id="seExpenses">–</strong></div>
+        </div>
+        <div class="kpi net"><span>Income minus expenses, before depreciation</span><strong id="seNet">–</strong></div>
+        <ul class="by-cat" id="ledgerByLine"></ul>
+        <p class="hint small">Left out: mortgage principal, capital projects (usually depreciated, not expensed), security deposits and owner transfers. Depreciation (line 18) isn't figured here. Line names follow the 2025 form.</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- Property -->
+  <section class="panel" id="panel-property" role="tabpanel" hidden>
+    <section class="card">
+      <h2>Property</h2>
+      <p class="hint">A nickname helps you tell your files apart. You don't need an address; it's your file either way.</p>
+      <div class="grid" id="propertyFields"></div>
+    </section>
+  </section>
+
+  <p class="fine">A planning aid for one rental property, not tax, legal or investment advice. Figures are cash in and cash out, not a tax return. Schedule E line tags are a starting point only; have a tax professional check them before you file.</p>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>FIRE on Rent tools run in your browser. Results are estimates, not financial, tax or legal advice.</p>
+    <p><a href="./">Calculator</a> · <a href="articles.html">Articles</a> · <a href="about.html">About</a> · <a href="contact.html">Contact</a> · <a href="privacy.html">Privacy policy</a></p>
+  </div>
+</footer>
+
+<script src="fileio.js"></script>
+<script src="budgetcalc.js"></script>
+<script src="budget.js"></script>
+</body>
+</html>
