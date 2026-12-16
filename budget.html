@@ -7,8 +7,8 @@
 <meta name="description" content="A rental property operating budget that runs in your browser: next-year budget, monthly history, annual snapshot and owner ledger. Your numbers never leave your device.">
 <!-- Early preview shared by link only, so search engines are asked not to list it yet. -->
 <meta name="robots" content="noindex">
-<!-- No ads, analytics or other outside scripts on this page, on purpose. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'self'">
+<!-- No ads, analytics or other outside scripts on this page, on purpose. The only outside connection is the access-key check with Polar. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://api.polar.sh https://sandbox-api.polar.sh; form-action 'none'; base-uri 'self'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%230f766e%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22 font-weight=%22bold%22%3EFR%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="budget.css">
@@ -29,6 +29,8 @@
 </section>
 
 <main class="wrap budget-page">
+  <section class="card access-bar" id="accessBar" aria-label="Access" hidden></section>
+
   <section class="card file-bar" aria-label="Your file">
     <div class="file-title">
       <span class="eyebrow">Property</span>
@@ -48,8 +50,9 @@
 
   <section class="card privacy-note">
     <h2>Where your numbers go</h2>
-    <p>Nowhere. Everything you type stays in this browser tab, and all the math runs on your device. This site doesn't keep a copy, doesn't use cookies or browser storage for this page, and has no ads or tracking here.</p>
+    <p>Nowhere. Everything you type stays in this browser tab, and all the math runs on your device. This site doesn't keep a copy, doesn't use cookies, and has no ads or tracking here.</p>
     <p><strong>Download my file</strong> puts a small <code>.fireonrent</code> file on your own computer or phone. <strong>Load my file</strong> reads it back on your device; it isn't uploaded. If you close this page without downloading, your changes are gone and we can't recover them.</p>
+    <p id="accessPrivacy" hidden>Your access key is the only thing this page sends anywhere: it goes to Polar, our payment provider, to check that your plan is active. It's kept in this browser only if you tick <strong>Keep my key on this device</strong>.</p>
   </section>
 
   <div class="tabs" role="tablist" aria-label="Budget sections">
@@ -185,6 +188,8 @@
   </div>
 </footer>
 
+<script src="access-config.js"></script>
+<script src="access.js"></script>
 <script src="fileio.js"></script>
 <script src="budgetcalc.js"></script>
 <script src="budget.js"></script>

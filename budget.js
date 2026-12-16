@@ -459,4 +459,21 @@
   renderAll();
   showTab("budget");
   setStatus();
+
+  // ---- Paid access (see access.js) -------------------------------------------
+  // Without an active key, the sample stays open to try, but starting your own
+  // budget and downloading or loading a file need access.
+  var GATED = ["#downloadFile", "#loadFile", "#startBlank", "#exportCSV"];
+  GATED.forEach(function (s) { var b = $(s); b.dataset.title = b.getAttribute("title") || ""; });
+  function applyAccess(on) {
+    GATED.forEach(function (s) {
+      var b = $(s); b.disabled = !on;
+      if (on) { if (b.dataset.title) b.title = b.dataset.title; else b.removeAttribute("title"); }
+      else b.title = "Needs access. See the box above.";
+    });
+  }
+  if (window.FireAccess) {
+    var acc = window.FireAccess.mount({ bar: $("#accessBar"), cfg: window.FIRE_ACCESS_CONFIG || {}, onChange: applyAccess });
+    if (acc.configured) $("#accessPrivacy").hidden = false;
+  }
 })();
