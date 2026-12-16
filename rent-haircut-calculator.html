@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rent Haircut Calculator: What a Rental Really Leaves You | FIRE on Rent</title>
+<meta name="description" content="Free calculator: start from gross rent and take out vacancy, management, leasing, repairs, big replacements, tax and insurance to see what a rental property really leaves you.">
+<link rel="canonical" href="https://fireonrent.com/rent-haircut-calculator.html">
+<!-- No ads, analytics or other outside scripts on this page, on purpose. It makes no network connections. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'self'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%230f766e%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22 font-weight=%22bold%22%3EFR%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="budget.css">
+<link rel="stylesheet" href="tools.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./">FIRE on <span>Rent</span></a>
+    <nav><a href="./#calculator">Calculator</a><a href="budget.html">Rental budget</a><a class="active" href="tools.html">Tools</a><a href="articles.html">Articles</a></nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>Rent haircut calculator</h1>
+    <p>Start from the rent and take out vacancy, management, repairs, big replacements, tax and insurance. What's left is the part you can count toward financial independence.</p>
+  </div>
+</section>
+
+<main class="wrap tool-page">
+<div class="tool-layout">
+    <div>
+      <section class="card">
+        <h2><span class="step">1</span> Rent</h2>
+        <div class="grid" id="rentInputs"></div>
+      </section>
+      <section class="card">
+        <h2><span class="step">2</span> Costs that move with rent</h2>
+        <div class="grid" id="costInputs"></div>
+      </section>
+      <section class="card">
+        <h2><span class="step">3</span> Big replacements</h2>
+        <p class="hint">Roofs, furnaces and water heaters stay quiet for years, then arrive all at once. Spread each over its life to get a yearly cost. Use local quotes and the age of what you have.</p>
+        <div class="rows-list" id="replRows"></div>
+        <button type="button" class="add" id="addRepl">+ Add an item</button>
+      </section>
+      <section class="card">
+        <h2><span class="step">4</span> Fixed yearly costs</h2>
+        <div class="grid" id="fixedInputs"></div>
+      </section>
+    </div>
+    <div>
+      <section class="card result-card">
+        <h2>Your rent haircut</h2>
+        <p class="big-answer" id="answer"></p>
+        <div class="kpis">
+          <div class="kpi"><span>You keep per year</span><strong id="netYear">–</strong><em>before any mortgage</em></div>
+          <div class="kpi"><span>Per month</span><strong id="netMonth">–</strong><em>before any mortgage</em></div>
+          <div class="kpi"><span>After the mortgage</span><strong id="afterDebt">–</strong><em>per month</em></div>
+        </div>
+        <div id="waterfall"></div>
+      </section>
+      <section class="card">
+        <h2>What it's worth toward FI</h2>
+        <table class="mini">
+          <tr><td>Gross rent, counted at face value</td><td id="eqGross">–</td></tr>
+          <tr><td>What the property really leaves you</td><td id="eqNet">–</td></tr>
+          <tr class="total"><td>While the mortgage lasts</td><td id="eqAfter">–</td></tr>
+        </table>
+        <p class="hint small" id="eqNote"></p>
+        <p class="hint small">Want to see the whole retirement picture? Put these costs into the <a href="./#calculator">FIRE on Rent calculator</a>. Read the reasoning in <a href="rental-income-haircut-vacancy-repairs.html">How much rent to set aside for vacancy and repairs</a>.</p>
+      </section>
+      <div class="toolbar no-print">
+        <button type="button" id="resetSample">Back to the example</button>
+        <button type="button" id="clearAll">Start blank</button>
+      </div>
+      <p class="tool-note">A planning aid, not tax or investment advice. The example numbers are made up. Nothing you type here is sent anywhere or kept: this page forgets your numbers when you close it.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>FIRE on Rent tools run in your browser. Results are estimates, not financial, tax or legal advice.</p>
+    <p><a href="./">Calculator</a> · <a href="budget.html">Rental budget</a> · <a href="tools.html">Tools</a> · <a href="articles.html">Articles</a> · <a href="about.html">About</a> · <a href="contact.html">Contact</a> · <a href="privacy.html">Privacy policy</a></p>
+  </div>
+</footer>
+
+<script src="toolkit.js"></script>
+<script src="haircut-calc.js"></script>
+<script src="rent-haircut-calculator.js"></script>
+</body>
+</html>

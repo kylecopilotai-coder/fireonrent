@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rental Statement Check: Match Manager and Bank Statements to Your Ledger | FIRE on Rent</title>
+<meta name="description" content="Check your property manager's or bank's statement against your rental ledger in your browser. See what's missing, what doesn't match, and add missing lines to your budget file.">
+<link rel="canonical" href="https://fireonrent.com/rental-statement-check.html">
+<!-- No ads, analytics or other outside scripts on this page, on purpose. It makes no network connections. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'self'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%230f766e%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22 font-weight=%22bold%22%3EFR%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="budget.css">
+<link rel="stylesheet" href="tools.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./">FIRE on <span>Rent</span></a>
+    <nav><a href="./#calculator">Calculator</a><a href="budget.html">Rental budget</a><a class="active" href="tools.html">Tools</a><a href="articles.html">Articles</a></nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>Statement check</h1>
+    <p>Match your property manager's or bank's statement to the owner ledger in your rental budget file. See what's missing on either side, and add missing lines with one click.</p>
+  </div>
+</section>
+
+<main class="wrap tool-page">
+<section class="card file-bar" aria-label="Your files">
+    <div class="file-title">
+      <span class="eyebrow">Property</span>
+      <strong id="propTitle">No budget file loaded</strong>
+    </div>
+    <div class="file-actions">
+      <button type="button" class="primary" id="loadBudget">1. Load my budget file</button>
+      <input type="file" id="budgetPicker" accept=".fireonrent,application/json" hidden>
+      <button type="button" id="loadStmt">2. Load a statement (CSV)</button>
+      <input type="file" id="stmtPicker" accept=".csv,.txt,text/csv,text/plain" hidden>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" id="trySample">Try the sample</button>
+    </div>
+    <p id="budgetStatus" class="file-status" role="status" aria-live="polite">Load the .fireonrent file from the <a href="budget.html">rental budget page</a>, then your manager's or bank's statement saved as a CSV file.</p>
+    <p id="stmtStatus" class="file-status" role="status" aria-live="polite">Most bank and property manager portals have a "Download" or "Export to CSV" button on the statement or transactions page.</p>
+  </section>
+
+  <section class="card privacy-note">
+    <h2>Where your numbers go</h2>
+    <p>Nowhere. Your budget file and your statement are read on your device, and the matching happens in this browser tab. This page makes no network connections, uses no cookies and keeps nothing. The statement isn't saved anywhere; only entries you choose to add go into your budget file, and only when you download it.</p>
+  </section>
+
+  <section class="card">
+    <h2>No CSV? Paste the rows</h2>
+    <p class="hint">Copy the transaction rows from a statement (with the column names if it has them) and paste them here. Columns can be separated by commas or tabs.</p>
+    <textarea id="pasteBox" rows="5" class="paste" aria-label="Statement rows" spellcheck="false"></textarea>
+    <div class="toolbar"><button type="button" id="usePasted">Read the pasted rows</button></div>
+  </section>
+
+  <section class="card" id="mapCard" hidden>
+    <h2>Columns</h2>
+    <p class="hint">Check that each box points at the right column. Use one amount column with plus and minus, or separate money in and money out columns.</p>
+    <div class="map-grid" id="mapping"></div>
+    <div class="map-grid">
+      <label>Compare with <select id="sourceSel" aria-label="Which ledger entries to compare"></select></label>
+      <label>Dates can differ by up to <small>days</small><input type="number" id="daysBox" min="0" max="31" value="5"></label>
+    </div>
+  </section>
+
+  <div id="results" hidden>
+    <section class="card result-card">
+      <h2>What matched</h2>
+      <p class="big-answer" id="answer"></p>
+      <div class="kpis four">
+        <div class="kpi"><span>Matched</span><strong id="kMatched">–</strong></div>
+        <div class="kpi"><span>On the statement only</span><strong id="kStmtOnly">–</strong></div>
+        <div class="kpi"><span>In your ledger only</span><strong id="kLedgerOnly">–</strong></div>
+        <div class="kpi"><span>Close calls</span><strong id="kNear">–</strong></div>
+      </div>
+      <p class="hint small" id="skipped"></p>
+      <div class="toolbar">
+        <button type="button" class="primary" id="downloadBudget" disabled>Download updated budget file</button>
+        <button type="button" id="exportCSV">Download this check (CSV)</button>
+        <span class="saved" id="addedNote"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>On the statement, not in your ledger</h2>
+      <p class="hint">Pick a category and add the line to your ledger, or check it with your manager or bank if you don't recognize it.</p>
+      <div class="table-scroll">
+        <table class="sheet">
+          <thead><tr><th>Date</th><th>Description</th><th>Amount</th><th>Category</th><th></th></tr></thead>
+          <tbody id="stmtOnlyRows"></tbody>
+        </table>
+      </div>
+      <button type="button" class="add" id="addAll">+ Add all of these to my ledger</button>
+    </section>
+
+    <section class="card" id="nearCard" hidden>
+      <h2>Close calls</h2>
+      <p class="hint">Dates line up but the amounts differ a little. Often a typo, or a fee taken out of a payment.</p>
+      <div class="table-scroll">
+        <table class="sheet">
+          <thead><tr><th>Statement date</th><th>Statement says</th><th>Amount</th><th>Ledger date</th><th>Ledger says</th><th>Amount</th></tr></thead>
+          <tbody id="nearRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>In your ledger, not on the statement</h2>
+      <p class="hint">Entries dated inside the statement's dates that it doesn't show. They may belong to a different account, or may not have happened.</p>
+      <div class="table-scroll">
+        <table class="sheet">
+          <thead><tr><th>Date</th><th>Ledger entry</th><th>Amount</th><th>Source</th></tr></thead>
+          <tbody id="ledgerOnlyRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Matched</h2>
+      <div class="table-scroll">
+        <table class="sheet">
+          <thead><tr><th>Date</th><th>Statement says</th><th>Amount</th><th>Ledger entry</th></tr></thead>
+          <tbody id="matchedRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <p class="fine">A planning aid, not tax, accounting or investment advice. Matching is by amount and date, so two payments of the same amount a few days apart can pair up the wrong way round. The sample statement and property are made up.</p>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>FIRE on Rent tools run in your browser. Results are estimates, not financial, tax or legal advice.</p>
+    <p><a href="./">Calculator</a> · <a href="budget.html">Rental budget</a> · <a href="tools.html">Tools</a> · <a href="articles.html">Articles</a> · <a href="about.html">About</a> · <a href="contact.html">Contact</a> · <a href="privacy.html">Privacy policy</a></p>
+  </div>
+</footer>
+
+<script src="toolkit.js"></script>
+<script src="fileio.js"></script>
+<script src="budgetcalc.js"></script>
+<script src="stmt-calc.js"></script>
+<script src="rental-statement-check.js"></script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-Property FIRE Plan for Landlords | FIRE on Rent</title>
+<meta name="description" content="Load the budget file for each of your rentals and see when your properties and savings together let you retire, with every mortgage payoff counted. Runs in your browser; your numbers stay on your device.">
+<link rel="canonical" href="https://fireonrent.com/multi-property-fire-plan.html">
+<!-- No ads, analytics or other outside scripts on this page, on purpose. It makes no network connections. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'self'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%230f766e%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22 font-weight=%22bold%22%3EFR%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="budget.css">
+<link rel="stylesheet" href="tools.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./">FIRE on <span>Rent</span></a>
+    <nav><a href="./#calculator">Calculator</a><a href="budget.html">Rental budget</a><a class="active" href="tools.html">Tools</a><a href="articles.html">Articles</a></nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>Your multi-property FIRE plan</h1>
+    <p>Bring in each rental's budget, add your savings and spending, and see the age your properties and portfolio together let you retire, with every loan payoff counted.</p>
+  </div>
+</section>
+
+<main class="wrap tool-page">
+<section class="card file-bar" aria-label="Your file">
+    <div class="file-title">
+      <span class="eyebrow">Your numbers</span>
+      <strong>Multi-property FIRE plan</strong>
+    </div>
+    <div class="file-actions">
+      <button type="button" class="primary" id="downloadFile">Download my plan</button>
+      <button type="button" id="loadFile">Load my plan</button>
+      <input type="file" id="filePicker" accept=".fireonrent,application/json" hidden>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" id="addBudgets">Add rental budget files</button>
+      <input type="file" id="budgetPicker" accept=".fireonrent,application/json" multiple hidden>
+      <button type="button" id="addManual">Add a property by hand</button>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" id="loadSample">Load the example</button>
+      <button type="button" id="startBlank">Start blank</button>
+    </div>
+    <p id="fileStatus" class="file-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="card privacy-note">
+    <h2>Where your numbers go</h2>
+    <p>Nowhere. Your budget files are read in this browser tab, the math runs here, and this page makes no network connections, uses no cookies and keeps nothing. <strong>Download my plan</strong> puts a small <code>.fireonrent</code> file on your own device with your plan and a summary of each property. Your budget files stay as they are.</p>
+  </section>
+
+  <div class="tool-layout">
+    <div>
+      <section class="card">
+        <h2><span class="step">1</span> Your rentals</h2>
+        <p class="hint small">Add the budget file for each property you keep in the <a href="budget.html">rental budget</a>, and this page reads its working budget: rent, vacancy, costs, reserve and mortgage payment. Then add the years left and the rate on each loan, so the plan knows when each payment ends. You can also type a property in by hand.</p>
+        <div id="props"></div>
+        <p class="hint small" id="noProps">No properties yet. Add a budget file or a property by hand.</p>
+      </section>
+      <section class="card">
+        <h2><span class="step">2</span> You and your money</h2>
+        <div class="grid" id="planInputs"></div>
+        <div class="grid" id="taxInputs"></div>
+      </section>
+      <section class="card">
+        <h2><span class="step">3</span> Growth and withdrawals</h2>
+        <div class="grid" id="assumeInputs"></div>
+      </section>
+    </div>
+    <div>
+      <section class="card result-card">
+        <h2>When you could retire</h2>
+        <p class="big-answer" id="answer"></p>
+        <div class="kpis two">
+          <div class="kpi"><span>Savings you need with these rentals</span><strong id="fiNumber">–</strong><em>today, at your withdrawal rate</em></div>
+          <div class="kpi"><span>The classic number, rentals ignored</span><strong id="classicNumber">–</strong><em>spending ÷ withdrawal rate</em></div>
+        </div>
+        <div class="kpi net"><span>Cash the rentals leave after their loans</span><strong id="cashNow">–</strong><em id="cashShare"></em></div>
+        <p class="hint small" id="afterPayoff"></p>
+        <div class="table-scroll">
+          <table class="sheet">
+            <thead><tr><th>Property</th><th>After costs</th><th>Loan</th><th>Left over</th><th>Paid off at</th></tr></thead>
+            <tbody id="propRows"></tbody>
+            <tfoot id="propTotal"></tfoot>
+          </table>
+        </div>
+        <p class="hint small">Yearly figures, this year, before income tax. The plan grows rents and costs each year and counts income tax as the calculator does.</p>
+      </section>
+    </div>
+  </div>
+
+  <section class="card">
+    <h2>How this plan works</h2>
+    <p>Each year until you retire, your savings grow and you add what you save. From the year you retire, your rentals pay what they can and your savings cover the rest. As each loan is paid off, that property's payment stops and its cash goes up. The first age where your savings last to the end of the plan is your answer. It's the same engine as the <a href="./#calculator">FIRE on Rent calculator</a>, which adds other income such as Social Security and a pension.</p>
+    <p>For how to think about how many rentals is enough, read <a href="how-many-rental-properties-to-retire.html">How many rental properties do you need to retire?</a></p>
+  </section>
+
+  <p class="fine">A planning aid, not tax or investment advice. Returns, rent growth and costs here are steady and assumed; real ones go up and down, and taxes depend on your situation. A loan with no years entered is treated as 30 years at 6.5%. The example numbers are made up.</p>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>FIRE on Rent tools run in your browser. Results are estimates, not financial, tax or legal advice.</p>
+    <p><a href="./">Calculator</a> · <a href="budget.html">Rental budget</a> · <a href="tools.html">Tools</a> · <a href="articles.html">Articles</a> · <a href="about.html">About</a> · <a href="contact.html">Contact</a> · <a href="privacy.html">Privacy policy</a></p>
+  </div>
+</footer>
+
+<script src="toolkit.js"></script>
+<script src="fileio.js"></script>
+<script src="budgetcalc.js"></script>
+<script src="taxdata.js"></script>
+<script src="calc.js"></script>
+<script src="multiplan-calc.js"></script>
+<script src="multi-property-fire-plan.js"></script>
+</body>
+</html>

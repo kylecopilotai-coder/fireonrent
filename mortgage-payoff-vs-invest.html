@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pay Off Rental Mortgage or Invest Calculator | FIRE on Rent</title>
+<meta name="description" content="Compare paying down a rental property mortgage with investing the same money, side by side, with taxes and a break-even return. Runs in your browser; your numbers stay on your device.">
+<link rel="canonical" href="https://fireonrent.com/mortgage-payoff-vs-invest.html">
+<!-- No ads, analytics or other outside scripts on this page, on purpose. It makes no network connections. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'self'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%230f766e%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22 font-weight=%22bold%22%3EFR%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="budget.css">
+<link rel="stylesheet" href="tools.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./">FIRE on <span>Rent</span></a>
+    <nav><a href="./#calculator">Calculator</a><a href="budget.html">Rental budget</a><a class="active" href="tools.html">Tools</a><a href="articles.html">Articles</a></nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>Pay off the mortgage or invest?</h1>
+    <p>Compare sending spare cash to the rental's loan with investing it. Both paths spend the same money each month, so you see the real difference and the return where they break even.</p>
+  </div>
+</section>
+
+<main class="wrap tool-page">
+<section class="card file-bar" aria-label="Your file">
+    <div class="file-title">
+      <span class="eyebrow">Your numbers</span>
+      <strong>Pay off or invest</strong>
+    </div>
+    <div class="file-actions">
+      <button type="button" class="primary" id="downloadFile">Download my file</button>
+      <button type="button" id="loadFile">Load my file</button>
+      <input type="file" id="filePicker" accept=".fireonrent,application/json" hidden>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" id="loadSample">Load the example</button>
+      <button type="button" id="startBlank">Start blank</button>
+    </div>
+    <p id="fileStatus" class="file-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="card privacy-note">
+    <h2>Where your numbers go</h2>
+    <p>Nowhere. The math runs in this browser tab, and this page makes no network connections, uses no cookies and keeps nothing. <strong>Download my file</strong> puts a small <code>.fireonrent</code> file on your own device, and <strong>Load my file</strong> reads it back there.</p>
+  </section>
+
+  <div class="tool-layout">
+    <div>
+      <section class="card">
+        <h2><span class="step">1</span> The rental's loan</h2>
+        <div class="grid" id="loanInputs"></div>
+        <p class="hint small">Principal and interest: <strong id="payment">–</strong></p>
+      </section>
+      <section class="card">
+        <h2><span class="step">2</span> The money you could use</h2>
+        <div class="grid" id="moneyInputs"></div>
+        <p class="hint small">Both paths spend exactly the same cash each month. On one, the money goes to the loan first and the freed payment is invested once it's paid off. On the other, the money is invested and the loan runs its normal course.</p>
+      </section>
+      <section class="card">
+        <h2><span class="step">3</span> Returns and taxes</h2>
+        <div class="grid" id="assumeInputs"></div>
+      </section>
+    </div>
+    <div>
+      <section class="card result-card">
+        <h2>Which path comes out ahead</h2>
+        <p class="big-answer" id="answer"></p>
+        <div class="kpi net"><span>Investment return where the two paths end even</span><strong id="beReturn">–</strong></div>
+        <p class="hint small" id="rates"></p>
+        <div class="chart-box" id="chart"></div>
+        <div class="legend"><span class="ka">Pay down the loan</span><span class="kb">Invest</span></div>
+        <div class="table-scroll">
+          <table class="sheet">
+            <thead><tr><th>At the end</th><th>Pay down the loan</th><th>Invest</th></tr></thead>
+            <tbody>
+              <tr class="total"><td>Investments minus loan</td><td id="aNet">–</td><td id="bNet">–</td></tr>
+              <tr><td>Loan paid off in</td><td id="aPayoff">–</td><td id="bPayoff">–</td></tr>
+              <tr><td>Interest paid</td><td id="aInterest">–</td><td id="bInterest">–</td></tr>
+              <tr><td>Investments</td><td id="aInv">–</td><td id="bInv">–</td></tr>
+              <tr><td>Loan still owed</td><td id="aBal">–</td><td id="bBal">–</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="card">
+    <h2>Year by year</h2>
+    <div class="table-scroll">
+      <table class="sheet">
+        <thead><tr><th></th><th>Loan left</th><th>Invested</th><th>Net</th><th>Loan left</th><th>Invested</th><th>Net</th></tr>
+        <tr><th></th><th colspan="3">Pay down the loan</th><th colspan="3">Invest</th></tr></thead>
+        <tbody id="yearRows"></tbody>
+      </table>
+    </div>
+    <p class="hint small">Want to see what either path does to your retirement date? Run both in the <a href="./#calculator">FIRE on Rent calculator</a>, as the article <a href="pay-off-rental-mortgage-or-invest.html">Pay off your rental mortgage or invest?</a> shows.</p>
+  </section>
+
+  <p class="fine">A planning aid, not tax or investment advice. Returns here are steady and assumed; real returns go up and down, and taxes depend on your situation. On most fixed-rate loans, extra payments shorten the loan but don't lower the monthly payment. The example numbers are made up.</p>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>FIRE on Rent tools run in your browser. Results are estimates, not financial, tax or legal advice.</p>
+    <p><a href="./">Calculator</a> · <a href="budget.html">Rental budget</a> · <a href="tools.html">Tools</a> · <a href="articles.html">Articles</a> · <a href="about.html">About</a> · <a href="contact.html">Contact</a> · <a href="privacy.html">Privacy policy</a></p>
+  </div>
+</footer>
+
+<script src="toolkit.js"></script>
+<script src="fileio.js"></script>
+<script src="mortgage-calc.js"></script>
+<script src="mortgage-payoff-vs-invest.js"></script>
+</body>
+</html>
