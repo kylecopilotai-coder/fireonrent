@@ -129,8 +129,15 @@
     var matched = [], left = [];
     lines.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }).forEach(function (l) {
       var lc = Math.round(l.amount * 100), ld = dayNum(l.date), best = null;
+      // What the statement line reads as: a transfer (owner payout, funding, deposit),
+      // something else (rent, a repair...), or unknown (null).
+      var lg = rawGuess(l), lineTransfer = lg ? C.TRANSFER_CATEGORIES.indexOf(lg) >= 0 : null;
       entries.forEach(function (x) {
         if (x.used) return;
+        // A transfer in the ledger and a line that reads as rent or a cost (or the other way
+        // round) are never matched automatically, even with the same amount and date.
+        // They are left as close calls for a person to check.
+        if (lineTransfer !== null && lineTransfer !== isTransfer(x)) return;
         var same = x.cents === lc || (isTransfer(x) && Math.abs(x.cents) === Math.abs(lc));
         if (!same) return;
         var gap = Math.abs(x.day - ld);
@@ -182,24 +189,36 @@
     [/insur/i, "Insurance"],
     [/property tax|school tax|county tax|town tax|tax bill|taxes/i, "Property tax"],
     [/water|sewer|electric|gas|utility|utilities|trash|garbage|refuse/i, "Utilities"],
+    // A whole mortgage or loan payment is interest plus principal, and only the interest
+    // goes on Schedule E line 12. These get no automatic category: the person splits them.
+    [/\b(mortgage|loan)\b.*\b(payment|pmt|pymt)\b|\b(payment|pmt|pymt)\b.*\b(mortgage|loan)\b/i, ""],
     [/interest/i, "Mortgage interest"],
-    [/mortgage|loan payment/i, "Mortgage interest"],
+    [/mortgage|loan/i, ""],
     [/bank fee|service charge|account fee|wire fee|admin/i, "Admin and bank fees"],
     [/advertis|listing/i, "Advertising"],
     [/supplies|hardware|home depot|lowe/i, "Supplies"],
     [/legal|attorney|lawyer|accountant|cpa|bookkeep/i, "Legal and professional fees"]
   ];
-  function guessCategory(line) {
+  // The first rule that fits the description, or null when none does.
+  // "" means the line needs a person to pick (a whole loan payment).
+  function rawGuess(line) {
     var d = line.description || "";
     for (var i = 0; i < GUESSES.length; i++) if (GUESSES[i][0].test(d)) {
       var c = GUESSES[i][1];
       if (c === "Rent" && line.amount < 0) continue;
       return c;
     }
+    return null;
+  }
+  function guessCategory(line) {
+    var c = rawGuess(line);
+    if (c !== null) return c;
     return line.amount >= 0 ? "Other income" : "Other expense";
   }
+  // Returns null when there's no category to use (a loan payment nobody has split yet).
   function toEntry(line, category, source) {
     var cat = C.LEDGER_CATEGORIES.indexOf(category) >= 0 ? category : guessCategory(line);
+    if (C.LEDGER_CATEGORIES.indexOf(cat) < 0) return null;
     var a = Math.abs(line.amount);
     // Owner payouts reach the owner as money in, even when a manager's statement shows them as money out.
     var asIn = cat === "Owner payout" ? true : cat === "Owner funding" ? false : line.amount > 0;

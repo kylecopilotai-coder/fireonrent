@@ -135,15 +135,21 @@
 
   function catSelect(line) {
     var sel = h("select", { "aria-label": "Category" });
+    var guess = M.guessCategory(line);
+    // A whole loan payment gets no automatic category: interest and principal go on different lines.
+    if (!guess) sel.appendChild(h("option", { value: "", text: "Pick one (loan payment: split it)" }));
     C.LEDGER_CATEGORIES.forEach(function (c) { sel.appendChild(h("option", { value: c, text: c })); });
-    sel.value = picks[line.id] || M.guessCategory(line);
+    sel.value = picks[line.id] || guess;
     sel.addEventListener("change", function () { picks[line.id] = sel.value; });
     return sel;
   }
   function addLine(line, cat) {
     var src = $("#sourceSel").value || "Statement";
-    budget.ledger.push(M.toEntry(line, cat, src));
+    var e = M.toEntry(line, cat, src);
+    if (!e) return false;
+    budget.ledger.push(e);
     added++;
+    return true;
   }
   function renderStmtOnly() {
     var tb = T.clear($("#stmtOnlyRows"));
@@ -151,14 +157,18 @@
     if (!result.statementOnly.length) { tb.appendChild(h("tr", null, [h("td", { colspan: 5, class: "left muted", text: "None. Every statement line is in your ledger or listed as a close call." })])); return; }
     result.statementOnly.forEach(function (l) {
       var sel = catSelect(l);
+      var btn = h("button", { type: "button", class: "icon", text: "Add to ledger", onclick: function () { if (addLine(l, sel.value)) run(); } });
+      btn.disabled = !sel.value;
+      sel.addEventListener("change", function () { btn.disabled = !sel.value; });
       tb.appendChild(h("tr", { class: "match-miss" }, [h("td", { text: l.date }), h("td", { class: "wrap", text: l.description }), h("td", { text: m2(l.amount) }),
         h("td", { class: "left" }, [sel]),
-        h("td", null, [h("button", { type: "button", class: "icon", text: "Add to ledger", onclick: function () { addLine(l, sel.value); run(); } })])]));
+        h("td", null, [btn])]));
     });
   }
   $("#addAll").addEventListener("click", function () {
     var sels = Array.prototype.slice.call(document.querySelectorAll("#stmtOnlyRows select"));
-    result.statementOnly.forEach(function (l, i) { addLine(l, sels[i] ? sels[i].value : M.guessCategory(l)); });
+    // Lines still waiting for a category (loan payments) stay in the list.
+    result.statementOnly.forEach(function (l, i) { if (sels[i] && !sels[i].value) return; addLine(l, sels[i] ? sels[i].value : M.guessCategory(l)); });
     run();
   });
   function renderNear() {

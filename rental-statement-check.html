@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Property Manager Statement Check Tool | FIRE on Rent</title>
-<meta name="description" content="Free, no signup, runs in your browser. Match your property manager&#x27;s or bank&#x27;s CSV statement to your rental ledger, see what&#x27;s missing, and add it in one click.">
+<title>Rental Statement Check: Match Manager and Bank Statements to Your Ledger | FIRE on Rent</title>
+<meta name="description" content="Check your property manager's or bank's statement against your rental ledger in your browser. See what's missing, what doesn't match, and add missing lines to your budget file.">
 <link rel="canonical" href="https://fireonrent.com/rental-statement-check.html">
 <!-- No ads, analytics or other outside scripts on this page, on purpose. It makes no network connections. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'self'">
@@ -12,29 +12,6 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="budget.css">
 <link rel="stylesheet" href="tools.css">
-<script type="application/ld+json">
-{
- "@context": "https://schema.org",
- "@type": "WebApplication",
- "name": "Property manager statement check",
- "url": "https://fireonrent.com/rental-statement-check.html",
- "description": "Free, no signup, runs in your browser. Match your property manager's or bank's CSV statement to your rental ledger, see what's missing, and add it in one click.",
- "applicationCategory": "FinanceApplication",
- "operatingSystem": "Any (runs in a web browser)",
- "browserRequirements": "Requires JavaScript",
- "isAccessibleForFree": true,
- "offers": {
-  "@type": "Offer",
-  "price": "0",
-  "priceCurrency": "USD"
- },
- "publisher": {
-  "@type": "Organization",
-  "name": "FIRE on Rent",
-  "url": "https://fireonrent.com/"
- }
-}
-</script>
 </head>
 <body>
 <header class="site-header">
@@ -46,7 +23,7 @@
 
 <section class="hero">
   <div class="wrap">
-    <h1>Property manager statement check</h1>
+    <h1>Statement check</h1>
     <p>Match your property manager's or bank's statement to the owner ledger in your rental budget file. See what's missing on either side, and add missing lines with one click.</p>
   </div>
 </section>
@@ -112,6 +89,7 @@
     <section class="card">
       <h2>On the statement, not in your ledger</h2>
       <p class="hint">Pick a category and add the line to your ledger, or check it with your manager or bank if you don't recognize it.</p>
+      <p class="hint">A mortgage or loan payment gets no category on its own, because only the interest part is deductible (Schedule E line 12) and the principal isn't. Use your lender's statement to split it: add it here as Mortgage principal, then on the rental budget page lower that entry by the interest and add the interest as its own Mortgage interest entry.</p>
       <div class="table-scroll">
         <table class="sheet">
           <thead><tr><th>Date</th><th>Description</th><th>Amount</th><th>Category</th><th></th></tr></thead>
@@ -123,7 +101,7 @@
 
     <section class="card" id="nearCard" hidden>
       <h2>Close calls</h2>
-      <p class="hint">Dates line up but the amounts differ a little. Often a typo, or a fee taken out of a payment.</p>
+      <p class="hint">Dates line up but the amounts differ a little, often a typo or a fee taken out of a payment. Lines with the same amount also land here when one side is an owner payout, owner funding or deposit and the other reads as rent or a cost, so you can confirm they're really the same money.</p>
       <div class="table-scroll">
         <table class="sheet">
           <thead><tr><th>Statement date</th><th>Statement says</th><th>Amount</th><th>Ledger date</th><th>Ledger says</th><th>Amount</th></tr></thead>
@@ -154,7 +132,6 @@
     </section>
   </div>
 
-  <p class="fine">Not sure where owner payouts go? Read <a href="owner-draw-vs-expense-schedule-e.html">Are owner draws a Schedule E expense?</a></p>
   <p class="fine">A planning aid, not tax, accounting or investment advice. Matching is by amount and date, so two payments of the same amount a few days apart can pair up the wrong way round. The sample statement and property are made up.</p>
 </main>
 
