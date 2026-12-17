@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rental Statement Check: Match Manager and Bank Statements to Your Ledger | FIRE on Rent</title>
-<meta name="description" content="Check your property manager's or bank's statement against your rental ledger in your browser. See what's missing, what doesn't match, and add missing lines to your budget file.">
+<title>Property Manager Statement Check Tool | FIRE on Rent</title>
+<meta name="description" content="Free, no signup, runs in your browser. Match your property manager&#x27;s or bank&#x27;s CSV statement to your rental ledger, see what&#x27;s missing, and add it in one click.">
 <link rel="canonical" href="https://fireonrent.com/rental-statement-check.html">
 <!-- No ads, analytics or other outside scripts on this page, on purpose. It makes no network connections. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'self'">
@@ -12,6 +12,29 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="budget.css">
 <link rel="stylesheet" href="tools.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "Property manager statement check",
+ "url": "https://fireonrent.com/rental-statement-check.html",
+ "description": "Free, no signup, runs in your browser. Match your property manager's or bank's CSV statement to your rental ledger, see what's missing, and add it in one click.",
+ "applicationCategory": "FinanceApplication",
+ "operatingSystem": "Any (runs in a web browser)",
+ "browserRequirements": "Requires JavaScript",
+ "isAccessibleForFree": true,
+ "offers": {
+  "@type": "Offer",
+  "price": "0",
+  "priceCurrency": "USD"
+ },
+ "publisher": {
+  "@type": "Organization",
+  "name": "FIRE on Rent",
+  "url": "https://fireonrent.com/"
+ }
+}
+</script>
 </head>
 <body>
 <header class="site-header">
@@ -23,7 +46,7 @@
 
 <section class="hero">
   <div class="wrap">
-    <h1>Statement check</h1>
+    <h1>Property manager statement check</h1>
     <p>Match your property manager's or bank's statement to the owner ledger in your rental budget file. See what's missing on either side, and add missing lines with one click.</p>
   </div>
 </section>
@@ -132,6 +155,7 @@
     </section>
   </div>
 
+  <p class="fine">Not sure where owner payouts go? Read <a href="owner-draw-vs-expense-schedule-e.html">Are owner draws a Schedule E expense?</a></p>
   <p class="fine">A planning aid, not tax, accounting or investment advice. Matching is by amount and date, so two payments of the same amount a few days apart can pair up the wrong way round. The sample statement and property are made up.</p>
 </main>
 
