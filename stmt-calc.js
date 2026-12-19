@@ -206,6 +206,8 @@
     for (var i = 0; i < GUESSES.length; i++) if (GUESSES[i][0].test(d)) {
       var c = GUESSES[i][1];
       if (c === "Rent" && line.amount < 0) continue;
+      // Interest coming in (a bank account paying interest) is income, not mortgage interest.
+      if (c === "Mortgage interest" && line.amount > 0) return "Other income";
       return c;
     }
     return null;
@@ -222,7 +224,9 @@
     var a = Math.abs(line.amount);
     // Owner payouts reach the owner as money in, even when a manager's statement shows them as money out.
     var asIn = cat === "Owner payout" ? true : cat === "Owner funding" ? false : line.amount > 0;
-    return { date: line.date, category: cat, scheduleE: C.CATEGORY_LINE[cat], unit: "", description: line.description || "",
+    // Bank interest earned isn't rental income, so it isn't tagged for Schedule E (it usually goes on Schedule B).
+    var interestEarned = cat === "Other income" && line.amount > 0 && /interest/i.test(line.description || "");
+    return { date: line.date, category: cat, scheduleE: interestEarned ? "" : C.CATEGORY_LINE[cat], unit: "", description: line.description || "",
       cashIn: asIn ? a : "", cashOut: asIn ? "" : a, source: source || "Statement" };
   }
 
