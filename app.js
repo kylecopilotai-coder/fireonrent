@@ -329,7 +329,7 @@
   });
 
   // ---- Toolbar --------------------------------------------------------------
-  $("#loadExample").addEventListener("click", function () { state = exampleState(); renderAll(); });
+  $("#loadExample").addEventListener("click", function () { state = exampleState(); state.properties.forEach(fillLoanPayment); renderAll(); });
   $("#resetAll").addEventListener("click", function () {
     state = baseState(); state.properties = [Object.assign(blankProperty(1), { _open: true })]; renderAll();
   });
