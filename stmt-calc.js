@@ -192,6 +192,8 @@
     // A whole mortgage or loan payment is interest plus principal, and only the interest
     // goes on Schedule E line 12. These get no automatic category: the person splits them.
     [/\b(mortgage|loan)\b.*\b(payment|pmt|pymt)\b|\b(payment|pmt|pymt)\b.*\b(mortgage|loan)\b/i, ""],
+    // Loan servicers whose bank lines often don't say "mortgage".
+    [/\b(mr\.? ?cooper|nationstar|newrez|shellpoint|pennymac|loancare|cenlar|dovenmuehle)\b/i, ""],
     [/interest/i, "Mortgage interest"],
     [/mortgage|loan/i, ""],
     [/bank fee|service charge|account fee|wire fee|admin/i, "Admin and bank fees"],

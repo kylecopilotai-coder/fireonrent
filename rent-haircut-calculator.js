@@ -10,16 +10,16 @@
     var a = T.clear($("#rentInputs")), b = T.clear($("#costInputs")), c = T.clear($("#fixedInputs"));
     a.appendChild(T.field(x, "rent", "Monthly rent, all units", { onChange: render }));
     a.appendChild(T.field(x, "monthsEmpty", "Months empty per year", { kind: "number", min: 0, max: 12, step: 0.1, hint: "0.5 = one month every two years", onChange: render }));
-    a.appendChild(T.field(x, "mortgage", "Mortgage payment per month", { hint: "principal and interest; 0 if none", onChange: render }));
+    a.appendChild(T.field(x, "mortgage", "Mortgage payment per month", { hint: "principal and interest, without escrow; 0 if none", onChange: render }));
     a.appendChild(T.field(x, "swr", "Withdrawal rate %", { kind: "number", min: 1, max: 10, step: 0.1, hint: "to turn yearly income into portfolio dollars", onChange: render }));
     b.appendChild(T.field(x, "mgmtPct", "Management %", { kind: "number", min: 0, max: 30, step: 0.5, hint: "of rent collected; 0 if you self-manage", onChange: render }));
     b.appendChild(T.field(x, "leasingMonths", "Leasing fee per new tenant", { kind: "number", min: 0, max: 3, step: 0.25, hint: "in months of rent", onChange: render }));
     b.appendChild(T.field(x, "stayYears", "Average tenant stay, years", { kind: "number", min: 0.5, max: 20, step: 0.5, onChange: render }));
-    b.appendChild(T.field(x, "repairsPct", "Routine repairs %", { kind: "number", min: 0, max: 30, step: 0.5, hint: "of gross rent", onChange: render }));
+    b.appendChild(T.field(x, "repairsPct", "Routine repairs %", { kind: "number", min: 0, max: 30, step: 0.5, hint: "of gross rent; older buildings often run well above 5%", onChange: render }));
     c.appendChild(T.field(x, "propertyTax", "Property tax per year", { onChange: render }));
     c.appendChild(T.field(x, "insurance", "Insurance per year", { onChange: render }));
     c.appendChild(T.field(x, "utilities", "Utilities you pay per year", { onChange: render }));
-    c.appendChild(T.field(x, "other", "Other yearly costs", { hint: "HOA, licenses, bank fees", onChange: render }));
+    c.appendChild(T.field(x, "other", "Other yearly costs", { hint: "lawn and snow, HOA, licenses, bank fees", onChange: render }));
     buildReplacements();
   }
 

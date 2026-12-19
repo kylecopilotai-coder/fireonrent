@@ -65,10 +65,17 @@
     return federalTax(taxable, status, f) + taxable * stateRate(S);
   }
 
+  /*
+   * A loan's monthly payment (principal + interest). If the visitor typed the payment
+   * (p.loanPayment), that is the payment and the payoff date follows from the balance,
+   * rate and payment. Otherwise the balance is spread over the years left.
+   */
   function newLoanState(p) {
     var bal = nn(p.loanBalance), years = nn(p.loanYears), r = nn(p.loanRate) / 100 / 12;
     var pmt = 0;
-    if (bal > 0 && years > 0) {
+    if (bal > 0 && nn(p.loanPayment) > 0) {
+      pmt = nn(p.loanPayment);
+    } else if (bal > 0 && years > 0) {
       var n = Math.round(years * 12);
       pmt = r > 0 ? bal * r / (1 - Math.pow(1 + r, -n)) : bal / n;
     }
@@ -123,9 +130,11 @@
       var f = Math.pow(1 + inf, t);
       var spending = spendingYear(S, t, age, f);
       var rent = { gross: 0, noi: 0, debt: 0, cash: 0, taxable: 0 };
+      var freed = 0; // loan payments no longer due because a loan was paid off (nominal; payments are fixed)
       props.forEach(function (p, i) {
         var y = propertyYear(p, loans[i], t, S, age);
         for (var k in rent) rent[k] += y[k];
+        if (loans[i].pmt > 0) freed += Math.max(0, loans[i].pmt * 12 - y.debt);
       });
       var other = { cash: 0, taxable: 0, se: 0 };
       incs.forEach(function (inc) {
@@ -142,12 +151,23 @@
         if (Math.abs(next - need) < 0.5) { need = next; break; }
         need = next;
       }
+      // The same year's gap if the rentals had no loan payments, so the FI number can count
+      // each payment only until its loan is paid off.
+      var needNoDebt = 0;
+      if (rent.debt > 0) {
+        for (var it2 = 0; it2 < 30; it2++) {
+          var next2 = Math.max(0, spending - base - rent.debt + incomeTax(taxableBase + needNoDebt * wt, S, f));
+          if (Math.abs(next2 - needNoDebt) < 0.5) { needNoDebt = next2; break; }
+          needNoDebt = next2;
+        }
+      } else needNoDebt = need;
       var surplus = need === 0 ? Math.max(0, base - tax0 - spending) : 0;
       var taxes = incomeTax(taxableBase + need * wt, S, f);
       var retired = age >= retireAge;
       var startBal = portfolio, withdrawal = 0;
       if (!retired) {
-        portfolio = portfolio * (1 + r) + num(S.savings) * f;
+        // Savings include today's rental cash flow; once a loan is paid off, its payment is saved too.
+        portfolio = portfolio * (1 + r) + num(S.savings) * f + freed;
       } else {
         withdrawal = need;
         portfolio = (portfolio - need + surplus) * (1 + r);
@@ -158,7 +178,7 @@
         age: age, year: num(S.startYear) + t, f: f, retired: retired,
         spending: spending, rentGross: rent.gross, rentNoi: rent.noi, rentDebt: rent.debt,
         rentCash: rent.cash, otherCash: other.cash, seTax: other.se, taxes: taxes,
-        gap: need, withdrawal: withdrawal, surplus: retired ? surplus : 0,
+        gap: need, gapNoDebt: needNoDebt, freedPayments: retired ? 0 : freed, withdrawal: withdrawal, surplus: retired ? surplus : 0,
         portfolioStart: startBal, portfolioEnd: portfolio
       });
     }
@@ -189,13 +209,18 @@
       var row = now.rows.filter(function (r) { return r.age === lastPayoff + 1; })[0];
       if (row) afterPayoff = { age: row.age, gapReal: row.gap / row.f, fiNumberReal: row.gap / row.f / swr };
     }
+    // FI number: savings for the gap without loan payments at the withdrawal rate, plus
+    // today's value of the extra the loans need until each is paid off (at the return rate).
+    var loanPart = now.rows.reduce(function (s, row, t) {
+      return s + Math.max(0, row.gap - row.gapNoDebt) / Math.pow(1 + pct(S.returnRate), t);
+    }, 0);
     return {
       fiAge: fiAge,
       plan: plan,
       today: {
         spending: y0.spending, rentCash: y0.rentCash, otherCash: y0.otherCash,
         taxes: y0.taxes + y0.seTax, gap: y0.gap,
-        fiNumber: y0.gap / swr, classicNumber: y0.spending / swr
+        fiNumber: y0.gapNoDebt / swr + loanPart, loanPart: loanPart, classicNumber: y0.spending / swr
       },
       afterPayoff: afterPayoff,
       payoffs: now.payoffs,

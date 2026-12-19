@@ -32,7 +32,7 @@
     f("insurance", "Insurance per year");
     f("otherCosts", "Other costs per year", { hint: "repairs, utilities, grounds, admin" });
     f("reserve", "Capital reserve per year");
-    f("mortgageMonthly", "Mortgage payment per month", { hint: "principal and interest" });
+    f("mortgageMonthly", "Mortgage payment per month", { hint: "principal and interest only, without escrow for tax and insurance" });
     f("yearsLeft", "Years left on the loan", { kind: "number", min: 0, max: 40, step: 0.5 });
     f("ratePct", "Loan interest rate %", { kind: "number", min: 0, max: 20, step: 0.01 });
     var src = p.fromFile ? h("p", { class: "hint small", text: "From a rental budget file" + (p.budgetYear ? ", " + p.budgetYear + " budget" : "") + ". Changes here stay in this plan; your budget file isn't changed." }) : null;

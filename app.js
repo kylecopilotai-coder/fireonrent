@@ -24,7 +24,7 @@
 
   function blankProperty(n) {
     return { name: "Property " + n, units: 1, rent: 1800, vacancy: 5, mgmt: 8, maint: 5, capex: 5,
-      propTax: 3000, insurance: 1500, otherExp: 0, loanBalance: 0, loanRate: 6.5, loanYears: 0,
+      propTax: 3000, insurance: 1500, otherExp: 0, loanBalance: 0, loanRate: 6.5, loanYears: 0, loanPayment: "",
       price: 0, yearBought: YEAR };
   }
   function blankIncome(type) {
@@ -167,10 +167,10 @@
     ["propTax", "Property tax / year", "money"], ["insurance", "Insurance / year", "money"],
     ["otherExp", "Other costs / year (HOA, utilities)", "money"],
     ["loanBalance", "Mortgage balance", "money"], ["loanRate", "Interest rate %", "number", 0.125],
-    ["loanYears", "Years left on loan", "number", 1],
+    ["loanYears", "Years left on loan", "number", 1], ["loanPayment", "Monthly payment (principal + interest)", "money"],
     ["price", "Purchase price (for depreciation)", "money"], ["yearBought", "Year bought", "number", 1]
   ];
-  var PROP_GROUPS = [["Income", 0, 3], ["Expenses", 3, 10], ["Mortgage", 10, 13], ["Tax", 13, 15]];
+  var PROP_GROUPS = [["Income", 0, 3], ["Expenses", 3, 10], ["Mortgage", 10, 14], ["Tax", 14, 16]];
 
   function renderProperties() {
     var box = $("#properties");

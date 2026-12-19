@@ -146,7 +146,7 @@
     BUDGET_COSTS.forEach(function (c) {
       grid.appendChild(h("label", null, [c[1] + " ", h("small", null, [c[2] + " · " + tag(C.BUDGET_LINES[c[0]]), sourceNote(c[0])]), moneyBox(b, c[0], c[1], typed(c[0]))]));
     });
-    grid.appendChild(h("label", null, ["Mortgage payment ", h("small", null, ["per month, the full amount the bank takes", sourceNote("mortgageMonthly")]), moneyBox(b, "mortgageMonthly", "Mortgage payment", typed("mortgageMonthly"))]));
+    grid.appendChild(h("label", null, ["Mortgage payment ", h("small", null, ["per month, principal and interest. If your lender also collects property tax and insurance (escrow), leave that part out and enter them in their own boxes.", sourceNote("mortgageMonthly")]), moneyBox(b, "mortgageMonthly", "Mortgage payment", typed("mortgageMonthly"))]));
     grid.appendChild(h("label", null, ["Capital reserve ", h("small", null, ["per year, set aside for roofs, furnaces and other big items", sourceNote("capitalReserve")]), moneyBox(b, "capitalReserve", "Capital reserve", typed("capitalReserve"))]));
     updateBudget();
     renderFinalize();
