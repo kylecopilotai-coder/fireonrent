@@ -66,20 +66,32 @@
   }
 
   /*
-   * A loan's monthly payment (principal + interest). If the visitor typed the payment
-   * (p.loanPayment), that is the payment and the payoff date follows from the balance,
-   * rate and payment. Otherwise the balance is spread over the years left.
+   * A loan's monthly payment (principal + interest) and how many months it runs.
+   * - Payment typed (p.loanPayment): that is the payment. With Years left also typed, the
+   *   loan ends after those years (like the home mortgage above), so fewer years left means
+   *   an earlier payoff, never a bigger payment. With Years left blank, the payoff date
+   *   follows from the balance, rate and payment.
+   * - Payment blank: the balance is spread over the years left.
+   * The balance and rate always give the interest part, for taxes.
    */
   function newLoanState(p) {
     var bal = nn(p.loanBalance), years = nn(p.loanYears), r = nn(p.loanRate) / 100 / 12;
-    var pmt = 0;
+    var pmt = 0, left = Infinity;
     if (bal > 0 && nn(p.loanPayment) > 0) {
       pmt = nn(p.loanPayment);
+      if (years > 0) left = Math.round(years * 12);
     } else if (bal > 0 && years > 0) {
       var n = Math.round(years * 12);
       pmt = r > 0 ? bal * r / (1 - Math.pow(1 + r, -n)) : bal / n;
+      left = n;
     }
-    return { bal: bal, pmt: pmt, r: r, payoffAge: bal > 0 ? null : undefined };
+    return { bal: bal, pmt: pmt, r: r, left: left, payoffAge: bal > 0 ? null : undefined };
+  }
+  // The payment that pays off this balance at this rate over this many years.
+  function loanPayment(balance, ratePct, years) {
+    var bal = nn(balance), n = Math.round(nn(years) * 12), r = nn(ratePct) / 100 / 12;
+    if (bal <= 0 || n <= 0) return 0;
+    return r > 0 ? bal * r / (1 - Math.pow(1 + r, -n)) : bal / n;
   }
 
   // One property for one year. Mutates the loan state.
@@ -92,13 +104,15 @@
                (nn(p.propTax) + nn(p.insurance) + nn(p.otherExp)) * eg;
     var noi = collected - opex;
     var debt = 0, interest = 0;
-    for (var m = 0; m < 12 && loan.bal > 0.005; m++) {
+    for (var m = 0; m < 12 && loan.bal > 0.005 && loan.left > 0; m++) {
       var i = loan.bal * loan.r;
       var principal = Math.min(loan.pmt - i, loan.bal);
       loan.bal -= principal;
       interest += i;
       debt += i + principal;
+      loan.left--;
     }
+    if (loan.left <= 0) loan.bal = 0; // the years left have run out: the loan is done
     if (loan.bal <= 0.005 && loan.payoffAge === null) { loan.bal = 0; loan.payoffAge = age; }
     var yearOwned = num(S.startYear) + t - num(p.yearBought);
     var dep = (num(p.price) > 0 && num(p.yearBought) > 0 && yearOwned >= 0 && yearOwned < DEPRECIATION_YEARS)
@@ -228,7 +242,7 @@
     };
   }
 
-  var API = { analyze: analyze, runPlan: runPlan, incomeTax: incomeTax, federalTax: federalTax };
+  var API = { analyze: analyze, runPlan: runPlan, incomeTax: incomeTax, federalTax: federalTax, loanPayment: loanPayment };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   else root.FireCalc = API;
 })(this);

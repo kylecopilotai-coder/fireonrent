@@ -62,6 +62,16 @@
   try { state = JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) { state = null; }
   if (!state || !state.tax) state = exampleState();
   else state = Object.assign(baseState(), state); // fill in fields added in later versions
+  // Older saved plans and the example have no loan payment. Fill it in from the balance, rate
+  // and years left, so that changing Years left later moves the payoff instead of the payment.
+  function fillLoanPayment(p) {
+    if ((p.loanPayment === "" || p.loanPayment == null) && Number(p.loanBalance) > 0 && Number(p.loanYears) > 0) {
+      var pay = FireCalc.loanPayment(p.loanBalance, p.loanRate, p.loanYears);
+      if (pay > 0) { p.loanPayment = Math.round(pay); p._autoPay = true; return true; }
+    }
+    return false;
+  }
+  (state.properties || []).forEach(fillLoanPayment);
   state.startYear = YEAR;
 
   // ---- Helpers --------------------------------------------------------------
@@ -209,7 +219,19 @@
       $$("input", card).forEach(function (el) {
         el.addEventListener("input", function () {
           p[el.dataset.pk] = readVal(el);
+          if (el.dataset.pk === "loanPayment") p._autoPay = false; // typed by the visitor: keep it
           if (el.dataset.pk === "name") $("strong", card).textContent = el.value || "Property " + (i + 1);
+          changed();
+        });
+        // Fill the payment once the loan is set up; while the payment is still one we filled in,
+        // a new balance or rate refigures it. Years left never does: it moves the payoff instead.
+        if (/^(loanBalance|loanRate|loanYears)$/.test(el.dataset.pk)) el.addEventListener("change", function () {
+          var empty = p.loanPayment === "" || p.loanPayment == null;
+          if (!empty && !(p._autoPay && el.dataset.pk !== "loanYears")) return;
+          var pay = FireCalc.loanPayment(p.loanBalance, p.loanRate, p.loanYears);
+          if (!(pay > 0)) return;
+          p.loanPayment = Math.round(pay); p._autoPay = true;
+          var box2 = $('[data-pk="loanPayment"]', card); if (box2) box2.value = fmtNum(p.loanPayment);
           changed();
         });
       });
