@@ -143,6 +143,8 @@
     for (var age = num(S.age), t = 0; age <= num(S.planAge); age++, t++) {
       var f = Math.pow(1 + inf, t);
       var spending = spendingYear(S, t, age, f);
+      // The home mortgage payment in this year's spending (fixed dollars, until it is paid off).
+      var homePay = (nn(S.homeMortgage) > 0 && t < nn(S.homeYears)) ? Math.min(spending, nn(S.homeMortgage) * 12) : 0;
       var rent = { gross: 0, noi: 0, debt: 0, cash: 0, taxable: 0 };
       var freed = 0; // loan payments no longer due because a loan was paid off (nominal; payments are fixed)
       props.forEach(function (p, i) {
@@ -165,12 +167,12 @@
         if (Math.abs(next - need) < 0.5) { need = next; break; }
         need = next;
       }
-      // The same year's gap if the rentals had no loan payments, so the FI number can count
+      // The same year's gap with no loan payments (rentals or home), so the FI number can count
       // each payment only until its loan is paid off.
       var needNoDebt = 0;
-      if (rent.debt > 0) {
+      if (rent.debt > 0 || homePay > 0) {
         for (var it2 = 0; it2 < 30; it2++) {
-          var next2 = Math.max(0, spending - base - rent.debt + incomeTax(taxableBase + needNoDebt * wt, S, f));
+          var next2 = Math.max(0, spending - homePay - base - rent.debt + incomeTax(taxableBase + needNoDebt * wt, S, f));
           if (Math.abs(next2 - needNoDebt) < 0.5) { needNoDebt = next2; break; }
           needNoDebt = next2;
         }
@@ -223,7 +225,7 @@
       var row = now.rows.filter(function (r) { return r.age === lastPayoff + 1; })[0];
       if (row) afterPayoff = { age: row.age, gapReal: row.gap / row.f, fiNumberReal: row.gap / row.f / swr };
     }
-    // FI number: savings for the gap without loan payments at the withdrawal rate, plus
+    // FI number: savings for the gap without loan or home mortgage payments at the withdrawal rate, plus
     // today's value of the extra the loans need until each is paid off (at the return rate).
     var loanPart = now.rows.reduce(function (s, row, t) {
       return s + Math.max(0, row.gap - row.gapNoDebt) / Math.pow(1 + pct(S.returnRate), t);
