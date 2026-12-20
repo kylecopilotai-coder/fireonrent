@@ -202,7 +202,7 @@
         });
         html += "</div></fieldset>";
       });
-      card.innerHTML = html + "</div>";
+      card.innerHTML = html + '<p class="loan-warn" data-warn="' + i + '" hidden></p></div>';
       $(".toggle", card).addEventListener("click", function () {
         p._open = !p._open;
         $(".item-body", card).hidden = !p._open;
@@ -344,8 +344,46 @@
     }, 150);
   }
 
+  // Results are held back while the inputs can't give a true answer, instead of showing a guess.
+  function holdResults(msg) {
+    $("#fiAge").textContent = "–";
+    $("#fiYear").textContent = "";
+    ["#fiNumber", "#classicNumber", "#tSpend", "#tRent", "#tOther", "#tTax", "#tGap"].forEach(function (s) { $(s).textContent = "–"; });
+    $("#insight").textContent = msg;
+    $("#insight").classList.add("hold");
+    document.body.classList.add("results-held");
+  }
+  function showLoanWarnings(R) {
+    $$("[data-warn]").forEach(function (el) { el.hidden = true; el.textContent = ""; });
+    (R.loanProblems || []).forEach(function (q) {
+      var el = $('[data-warn="' + q.index + '"]');
+      if (!el) return;
+      el.hidden = false;
+      el.textContent = q.kind === "interest"
+        ? "A payment of " + moneyFull(q.payment) + " a month doesn't cover the " + moneyFull(q.interest) +
+          " of interest the loan charges each month, so it would never be paid off. Check the balance, rate and payment."
+        : "At " + moneyFull(q.payment) + " a month, about " + moneyFull(q.owed) + " would still be owed when the " + q.years +
+          " years left run out. Paying it off in that time takes about " + moneyFull(q.needed) +
+          " a month. Check the balance, rate, payment and years left, or clear Years left to have the payoff worked out from the payment.";
+      var sum = $('[data-sum="' + q.index + '"]');
+      if (sum) sum.textContent = "Check this loan";
+    });
+  }
+
   function compute() {
     var R = FireCalc.analyze(state);
+    $("#insight").classList.remove("hold");
+    document.body.classList.remove("results-held");
+    showLoanWarnings(R);
+    if (R.invalid === "ages") {
+      holdResults("Enter your age and the age to plan to, with the plan age later than your age, to see your results.");
+      return;
+    }
+    if (R.loanProblems.length) {
+      holdResults("Check the loan on " + R.loanProblems.map(function (q) { return q.name; }).join(", ") +
+        ": its payment won't pay it off. Your results will show once the loan's numbers line up.");
+      return;
+    }
     var T = R.today;
     $("#fiAge").textContent = R.fiAge === null ? "Not by " + state.planAge : (R.fiAge === Number(state.age) ? "Now" : R.fiAge);
     $("#fiYear").textContent = R.fiAge === null ? "Try saving more or spending less" :

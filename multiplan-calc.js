@@ -63,8 +63,17 @@
       tax: { status: "married", state: "TX", stateRate: "", withdrawalTaxable: 60 } };
   }
 
+  // Properties with a mortgage payment but no years left: the plan can't tell when the loan ends.
+  function missingYears(props) {
+    return (props || []).filter(function (p) { return nn(p.mortgageMonthly) > 0 && !(nn(p.yearsLeft) > 0); })
+      .map(function (p) { return p.name || "Property"; });
+  }
+
   function analyze(file) {
     var plan = file.plan, props = (file.properties || []).slice(0, MAX_PROPS);
+    if (!FC.agesOk(plan)) return { invalid: "ages" };
+    var missing = missingYears(props);
+    if (missing.length) return { invalid: "yearsLeft", missing: missing };
     var S = Object.assign({}, plan, { spendingInflation: "yes", homeMortgage: 0, homeYears: 0, spendingChanges: [], incomes: [],
       tax: Object.assign({}, plan.tax), properties: props.map(function (p) { return toCalcProperty(p, n(plan.startYear)); }) });
     var R = FC.analyze(S);
@@ -103,7 +112,7 @@
 
   var api = { TOOL: TOOL, SCHEMA_VERSION: SCHEMA_VERSION, MIGRATIONS: MIGRATIONS, MAX_PROPS: MAX_PROPS, blankProperty: blankProperty,
     fromBudget: fromBudget, propertyYear: propertyYear, balanceFor: balanceFor, toCalcProperty: toCalcProperty, blankPlan: blankPlan,
-    analyze: analyze, sample: sample, blank: blank, normalize: normalize };
+    analyze: analyze, missingYears: missingYears, sample: sample, blank: blank, normalize: normalize };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   global.MultiPlan = api;
 })(typeof window !== "undefined" ? window : globalThis);

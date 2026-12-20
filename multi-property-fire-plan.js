@@ -33,7 +33,7 @@
     f("otherCosts", "Other costs per year", { hint: "repairs, utilities, grounds, admin" });
     f("reserve", "Capital reserve per year");
     f("mortgageMonthly", "Mortgage payment per month", { hint: "principal and interest only, without escrow for tax and insurance" });
-    f("yearsLeft", "Years left on the loan", { kind: "number", min: 0, max: 40, step: 0.5 });
+    f("yearsLeft", "Years left on the loan", { kind: "number", min: 0, max: 40, step: 0.5, hint: "needed when there's a mortgage payment" });
     f("ratePct", "Loan interest rate %", { kind: "number", min: 0, max: 20, step: 0.01 });
     var src = p.fromFile ? h("p", { class: "hint small", text: "From a rental budget file" + (p.budgetYear ? ", " + p.budgetYear + " budget" : "") + ". Changes here stay in this plan; your budget file isn't changed." }) : null;
     var card = h("div", { class: "prop-card" }, [h("header", null, [nm, rm]), figs, src, grid]);
@@ -88,8 +88,21 @@
   }
 
   function renderResults() {
-    var r = P.analyze(x), R = r.result, pl = x.plan;
+    var r = P.analyze(x), pl = x.plan;
     var a = T.clear($("#answer"));
+    if (r.invalid) {
+      // Hold back the results until the plan can be worked out, rather than show a guess.
+      a.className = "big-answer warn";
+      a.textContent = r.invalid === "ages"
+        ? "Enter your age and the age to plan to, with the plan age later than your age, to see your results."
+        : "Enter the years left on the loan for " + r.missing.join(", ") + " to see your results. Without it the plan can't tell when the payment ends.";
+      ["#fiNumber", "#classicNumber", "#cashNow"].forEach(function (s) { $(s).textContent = "–"; });
+      $("#cashShare").textContent = ""; $("#afterPayoff").textContent = "";
+      T.clear($("#propRows")); T.clear($("#propTotal"));
+      updateFigs();
+      return;
+    }
+    var R = r.result;
     if (!(Number(pl.spending) > 0)) {
       a.className = "big-answer warn"; a.textContent = "Enter your yearly spending in retirement to see when you could retire.";
     } else if (R.fiAge == null) {

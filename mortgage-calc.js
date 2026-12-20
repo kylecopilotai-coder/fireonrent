@@ -61,7 +61,8 @@
     var lo = 0, hi = 30, be = null;
     var f = function (ret) { return path(x, false, ret).netWorth - path(x, true, ret).netWorth; };
     var flo = f(lo), fhi = f(hi);
-    if (flo <= 0 && fhi >= 0) {
+    // Only when there's a loan and money to compare; with nothing entered the paths are the same at any return.
+    if (a.payment > 0 && n(x.amount) > 0 && flo <= 0 && fhi >= 0) {
       for (var i = 0; i < 40; i++) { var mid = (lo + hi) / 2, fm = f(mid); if (fm < 0) lo = mid; else hi = mid; }
       be = (lo + hi) / 2;
     }

@@ -76,16 +76,41 @@
    */
   function newLoanState(p) {
     var bal = nn(p.loanBalance), years = nn(p.loanYears), r = nn(p.loanRate) / 100 / 12;
-    var pmt = 0, left = Infinity;
+    var pmt = 0, left = Infinity, short = false;
     if (bal > 0 && nn(p.loanPayment) > 0) {
       pmt = nn(p.loanPayment);
-      if (years > 0) left = Math.round(years * 12);
+      // A payment that would leave more than one more payment owed when the years left run out can't
+      // clear the loan in time. The loan then keeps running at that payment instead of the balance
+      // vanishing; checkLoans flags it. A smaller remainder (a rounded payment) goes with the last payment.
+      if (years > 0) { left = Math.round(years * 12); short = owedAfter(bal, p.loanRate, pmt, years) > pmt; }
     } else if (bal > 0 && years > 0) {
       var n = Math.round(years * 12);
       pmt = r > 0 ? bal * r / (1 - Math.pow(1 + r, -n)) : bal / n;
       left = n;
     }
+    if (short) left = Infinity;
     return { bal: bal, pmt: pmt, r: r, left: left, payoffAge: bal > 0 ? null : undefined };
+  }
+  // What would still be owed after paying this much for this many years (negative: paid off early).
+  function owedAfter(balance, ratePct, payment, years) {
+    var r = nn(ratePct) / 1200, n = Math.round(nn(years) * 12), g = Math.pow(1 + r, n);
+    return r > 0 ? balance * g - payment * (g - 1) / r : balance - payment * n;
+  }
+  // Loans whose numbers don't add up: a payment too small to finish in the years left, or one that
+  // doesn't cover the interest. The page holds back results until these are fixed.
+  function checkLoans(S) {
+    var out = [];
+    (S.properties || []).forEach(function (p, i) {
+      var bal = nn(p.loanBalance), years = nn(p.loanYears), pay = nn(p.loanPayment), r = nn(p.loanRate) / 1200;
+      if (!(bal > 0) || !(pay > 0)) return;
+      var name = p.name || ("Property " + (i + 1));
+      if (pay <= bal * r + 0.005) { out.push({ index: i, name: name, kind: "interest", payment: pay, interest: bal * r }); return; }
+      var owed = years > 0 ? owedAfter(bal, p.loanRate, pay, years) : 0;
+      if (owed > pay) {
+        out.push({ index: i, name: name, kind: "short", payment: pay, years: years, owed: owed, needed: loanPayment(bal, p.loanRate, years) });
+      }
+    });
+    return out;
   }
   // The payment that pays off this balance at this rate over this many years.
   function loanPayment(balance, ratePct, years) {
@@ -112,11 +137,14 @@
       debt += i + principal;
       loan.left--;
     }
-    if (loan.left <= 0) loan.bal = 0; // the years left have run out: the loan is done
+    if (loan.left <= 0 && loan.bal > 0.005) { // years left have run out: what rounding left over goes with the last payment
+      debt += loan.bal; loan.bal = 0;
+    }
     if (loan.bal <= 0.005 && loan.payoffAge === null) { loan.bal = 0; loan.payoffAge = age; }
     var yearOwned = num(S.startYear) + t - num(p.yearBought);
-    var dep = (num(p.price) > 0 && num(p.yearBought) > 0 && yearOwned >= 0 && yearOwned < DEPRECIATION_YEARS)
-      ? num(p.price) * (1 - LAND_SHARE) / DEPRECIATION_YEARS : 0;
+    var depShare = Math.max(0, Math.min(1, DEPRECIATION_YEARS - yearOwned)); // 27 full years, then half a year
+    var dep = (num(p.price) > 0 && num(p.yearBought) > 0 && yearOwned >= 0)
+      ? num(p.price) * (1 - LAND_SHARE) / DEPRECIATION_YEARS * depShare : 0;
     return { gross: gross, noi: noi, debt: debt, cash: noi - debt, taxable: noi - interest - dep };
   }
 
@@ -126,7 +154,8 @@
     if (age < start || age > end) return { cash: 0, taxable: 0, se: 0 };
     var amt = num(inc.amount) * Math.pow(1 + pct(inc.cola), t);
     var se = inc.type === "gig" ? amt * TAX.selfEmployment.netEarningsFactor * TAX.selfEmployment.rate : 0;
-    return { cash: amt, taxable: amt * pct(inc.taxable), se: se };
+    // Half of self-employment tax comes off income before income tax.
+    return { cash: amt, taxable: Math.max(0, amt * pct(inc.taxable) - se / 2), se: se };
   }
 
   /*
@@ -145,6 +174,8 @@
       var spending = spendingYear(S, t, age, f);
       // The home mortgage payment in this year's spending (fixed dollars, until it is paid off).
       var homePay = (nn(S.homeMortgage) > 0 && t < nn(S.homeYears)) ? Math.min(spending, nn(S.homeMortgage) * 12) : 0;
+      // Once the home is paid off, the payment it no longer needs is saved until retirement (fixed dollars).
+      var homeFreed = (nn(S.homeMortgage) > 0 && nn(S.homeYears) > 0 && t >= nn(S.homeYears)) ? nn(S.homeMortgage) * 12 : 0;
       var rent = { gross: 0, noi: 0, debt: 0, cash: 0, taxable: 0 };
       var freed = 0; // loan payments no longer due because a loan was paid off (nominal; payments are fixed)
       props.forEach(function (p, i) {
@@ -183,7 +214,7 @@
       var startBal = portfolio, withdrawal = 0;
       if (!retired) {
         // Savings include today's rental cash flow; once a loan is paid off, its payment is saved too.
-        portfolio = portfolio * (1 + r) + num(S.savings) * f + freed;
+        portfolio = portfolio * (1 + r) + num(S.savings) * f + freed + homeFreed;
       } else {
         withdrawal = need;
         portfolio = (portfolio - need + surplus) * (1 + r);
@@ -194,7 +225,7 @@
         age: age, year: num(S.startYear) + t, f: f, retired: retired,
         spending: spending, rentGross: rent.gross, rentNoi: rent.noi, rentDebt: rent.debt,
         rentCash: rent.cash, otherCash: other.cash, seTax: other.se, taxes: taxes,
-        gap: need, gapNoDebt: needNoDebt, freedPayments: retired ? 0 : freed, withdrawal: withdrawal, surplus: retired ? surplus : 0,
+        gap: need, gapNoDebt: needNoDebt, freedPayments: retired ? 0 : freed + homeFreed, withdrawal: withdrawal, surplus: retired ? surplus : 0,
         portfolioStart: startBal, portfolioEnd: portfolio
       });
     }
@@ -206,7 +237,12 @@
     return { rows: rows, depletedAge: depletedAge, payoffs: payoffs };
   }
 
+  // Your age and the age to plan to must both be filled in, with the plan age later.
+  function agesOk(S) {
+    return S.age !== "" && S.age != null && S.planAge !== "" && S.planAge != null && num(S.age) > 0 && num(S.planAge) > num(S.age);
+  }
   function analyze(S) {
+    if (!agesOk(S)) return { invalid: "ages", loanProblems: checkLoans(S) };
     var now = runPlan(S, num(S.age)); // retire-today run gives the yearly income gap
     var y0 = now.rows[0];
     var swr = pct(S.swr) || 0.04;
@@ -240,11 +276,13 @@
       },
       afterPayoff: afterPayoff,
       payoffs: now.payoffs,
+      loanProblems: checkLoans(S),
       gapByAge: now.rows.map(function (r) { return { age: r.age, gapReal: r.gap / r.f }; })
     };
   }
 
-  var API = { analyze: analyze, runPlan: runPlan, incomeTax: incomeTax, federalTax: federalTax, loanPayment: loanPayment };
+  var API = { analyze: analyze, runPlan: runPlan, incomeTax: incomeTax, federalTax: federalTax, loanPayment: loanPayment,
+    checkLoans: checkLoans, agesOk: agesOk };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   else root.FireCalc = API;
 })(this);

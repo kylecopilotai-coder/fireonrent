@@ -60,7 +60,7 @@
   }
   function cents(v) { var n = C.num(v); return n == null ? null : Math.round(n * 100); }
   function amountOf(s) {
-    s = String(s == null ? "" : s).trim();
+    s = String(s == null ? "" : s).trim().replace(/\u2212/g, "-");
     if (!s) return null;
     var neg = /^\(.*\)$/.test(s) || /^-/.test(s) || /-$/.test(s) || /\bDR\b/i.test(s);
     s = s.replace(/\bCR\b|\bDR\b/ig, "").replace(/[()$\s,-]/g, "").replace(/[^\d.]/g, "");
@@ -182,16 +182,19 @@
     [/management fee|mgmt|mgt fee|managment/i, "Management fees"],
     [/leasing|tenant placement|new lease fee|commission/i, "Leasing commissions"],
     [/late fee|pet rent|laundry|parking|application fee|other income/i, "Other income"],
-    [/rent/i, "Rent"],
+    [/\brent/i, "Rent"],
     [/snow|plow|lawn|landscap|mow|grounds/i, "Grounds and snow"],
     [/clean|paint|turnover/i, "Cleaning and maintenance"],
     [/repair|plumb|electric(ian)? (service|repair)|hvac|furnace (service|repair)|fix|handyman|maint/i, "Repairs"],
     [/insur/i, "Insurance"],
     [/property tax|school tax|county tax|town tax|tax bill|taxes/i, "Property tax"],
+    [/replace(ment)?|install(ation|ed)?|upgrade|water heater|new (roof|furnace|boiler|windows?|siding)/i, "Capital project"],
     [/water|sewer|electric|gas|utility|utilities|trash|garbage|refuse/i, "Utilities"],
     // A whole mortgage or loan payment is interest plus principal, and only the interest
     // goes on Schedule E line 12. These get no automatic category: the person splits them.
     [/\b(mortgage|loan)\b.*\b(payment|pmt|pymt)\b|\b(payment|pmt|pymt)\b.*\b(mortgage|loan)\b/i, ""],
+    // An escrow payment is part of the loan payment (tax and insurance held by the lender): split it too.
+    [/\bescrow\b/i, ""],
     // Loan servicers whose bank lines often don't say "mortgage".
     [/\b(mr\.? ?cooper|nationstar|newrez|shellpoint|pennymac|loancare|cenlar|dovenmuehle)\b/i, ""],
     [/interest/i, "Mortgage interest"],
