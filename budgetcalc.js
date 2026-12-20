@@ -109,7 +109,12 @@
     var margin = effective - opCosts;
     var debt = (num(b.mortgageMonthly) || 0) * 12;
     var reserve = num(b.capitalReserve) || 0;
+    // Main lines still blank. A blank means unknown, so the totals leave them out until they're filled in.
+    var missing = [["vacancyPct", "vacancy"], ["mgmtPct", "management fee"], ["repairs", "routine repairs"], ["propertyTax", "property tax"],
+      ["insurance", "insurance"], ["mortgageMonthly", "mortgage payment"], ["capitalReserve", "capital reserve"]]
+      .filter(function (f) { return num(b[f[0]]) == null; }).map(function (f) { return f[1]; });
     return {
+      missing: missing,
       scheduled: scheduled, vacancy: vacancy, effective: effective, costLines: lines,
       opCosts: opCosts, margin: margin, debt: debt, reserve: reserve,
       afterDebt: margin - debt - reserve,

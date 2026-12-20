@@ -102,8 +102,12 @@
     var out = [];
     (S.properties || []).forEach(function (p, i) {
       var bal = nn(p.loanBalance), years = nn(p.loanYears), pay = nn(p.loanPayment), r = nn(p.loanRate) / 1200;
-      if (!(bal > 0) || !(pay > 0)) return;
+      if (!(bal > 0)) return;
       var name = p.name || ("Property " + (i + 1));
+      if (!(pay > 0)) {
+        if (!(years > 0)) out.push({ index: i, name: name, kind: "missing" });
+        return;
+      }
       if (pay <= bal * r + 0.005) { out.push({ index: i, name: name, kind: "interest", payment: pay, interest: bal * r }); return; }
       var owed = years > 0 ? owedAfter(bal, p.loanRate, pay, years) : 0;
       if (owed > pay) {

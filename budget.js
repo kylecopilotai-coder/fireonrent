@@ -229,10 +229,13 @@
     $("#kpiMargin").textContent = money(r.margin);
     $("#kpiCash").textContent = money(r.afterDebt / 12);
     $("#kpiCash").className = r.afterDebt < 0 ? "neg" : "";
+    var cashLabel = $("#kpiCash").nextElementSibling;
+    if (cashLabel) cashLabel.textContent = r.missing.length ? "per month, incomplete" : "per month";
     $("#kpiRatio").textContent = r.expenseRatio == null ? "–" : Math.round(r.expenseRatio * 100) + "%";
-    $("#budgetNote").textContent = last
+    $("#budgetNote").textContent = (r.missing.length ? "Still blank: " + r.missing.join(", ") +
+      ". Blank lines count as nothing in these totals, so enter 0 for any that don't apply. " : "") + (last
       ? "The last column is what actually happened in " + last.year + ", from your monthly history. Its effective rent is rent and other income collected, and its capital reserve row is what major projects cost that year."
-      : "Add 12 months of history to compare this budget with a real year.";
+      : "Add 12 months of history to compare this budget with a real year.");
   }
 
   // ---- Monthly history ------------------------------------------------------

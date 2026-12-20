@@ -138,6 +138,9 @@
         // round) are never matched automatically, even with the same amount and date.
         // They are left as close calls for a person to check.
         if (lineTransfer !== null && lineTransfer !== isTransfer(x)) return;
+        // A line with no clue in its description ("ACH CREDIT") is never matched to a transfer
+        // automatically, even with the same amount and date: it's left as a close call to confirm.
+        if (lineTransfer === null && isTransfer(x)) return;
         var same = x.cents === lc || (isTransfer(x) && Math.abs(x.cents) === Math.abs(lc));
         if (!same) return;
         var gap = Math.abs(x.day - ld);
@@ -155,8 +158,10 @@
     var near = [];
     left.forEach(function (l) {
       var lc = Math.round(l.amount * 100), ld = dayNum(l.date);
-      ledgerOnly.forEach(function (x) {
-        if (x.near) return;
+      // Any unmatched entry within the day window, also just outside the statement's dates,
+      // so a transfer a day before the statement's first line still shows as a close call.
+      entries.forEach(function (x) {
+        if (x.used || x.near || (opts.source && x.e.source !== opts.source)) return;
         if (Math.sign(x.cents) !== Math.sign(lc) && !isTransfer(x)) return;
         var diff = Math.abs(Math.abs(x.cents) - Math.abs(lc));
         if (Math.abs(x.day - ld) <= days && diff <= Math.max(2500, Math.abs(lc) * 0.1)) {

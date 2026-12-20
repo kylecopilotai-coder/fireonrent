@@ -67,7 +67,7 @@
   function fillLoanPayment(p) {
     if ((p.loanPayment === "" || p.loanPayment == null) && Number(p.loanBalance) > 0 && Number(p.loanYears) > 0) {
       var pay = FireCalc.loanPayment(p.loanBalance, p.loanRate, p.loanYears);
-      if (pay > 0) { p.loanPayment = Math.round(pay); p._autoPay = true; return true; }
+      if (pay > 0) { p.loanPayment = Math.round(pay * 100) / 100; p._autoPay = true; return true; }
     }
     return false;
   }
@@ -230,7 +230,7 @@
           if (!empty && !(p._autoPay && el.dataset.pk !== "loanYears")) return;
           var pay = FireCalc.loanPayment(p.loanBalance, p.loanRate, p.loanYears);
           if (!(pay > 0)) return;
-          p.loanPayment = Math.round(pay); p._autoPay = true;
+          p.loanPayment = Math.round(pay * 100) / 100; p._autoPay = true;
           var box2 = $('[data-pk="loanPayment"]', card); if (box2) box2.value = fmtNum(p.loanPayment);
           changed();
         });
@@ -359,7 +359,9 @@
       var el = $('[data-warn="' + q.index + '"]');
       if (!el) return;
       el.hidden = false;
-      el.textContent = q.kind === "interest"
+      el.textContent = q.kind === "missing"
+        ? "This loan has a balance but no monthly payment or years left, so the plan can't tell what it costs. Enter the payment, the years left, or both."
+        : q.kind === "interest"
         ? "A payment of " + moneyFull(q.payment) + " a month doesn't cover the " + moneyFull(q.interest) +
           " of interest the loan charges each month, so it would never be paid off. Check the balance, rate and payment."
         : "At " + moneyFull(q.payment) + " a month, about " + moneyFull(q.owed) + " would still be owed when the " + q.years +
@@ -381,7 +383,7 @@
     }
     if (R.loanProblems.length) {
       holdResults("Check the loan on " + R.loanProblems.map(function (q) { return q.name; }).join(", ") +
-        ": its payment won't pay it off. Your results will show once the loan's numbers line up.");
+        ": its payment, balance or years left don't add up. Your results will show once the loan's numbers line up.");
       return;
     }
     var T = R.today;
