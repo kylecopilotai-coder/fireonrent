@@ -76,25 +76,28 @@
    */
   function newLoanState(p) {
     var bal = nn(p.loanBalance), years = nn(p.loanYears), r = nn(p.loanRate) / 100 / 12;
-    var pmt = 0, left = Infinity, short = false;
+    var pmt = 0, left = Infinity;
     if (bal > 0 && nn(p.loanPayment) > 0) {
+      // A typed payment drives the schedule: the loan runs at that payment until it's paid, so a
+      // remainder from a rounded payment is paid the next month, with its interest. Years left only
+      // checks that the payment fits; checkLoans flags it when it doesn't.
       pmt = nn(p.loanPayment);
-      // A payment that would leave more than one more payment owed when the years left run out can't
-      // clear the loan in time. The loan then keeps running at that payment instead of the balance
-      // vanishing; checkLoans flags it. A smaller remainder (a rounded payment) goes with the last payment.
-      if (years > 0) { left = Math.round(years * 12); short = owedAfter(bal, p.loanRate, pmt, years) > pmt; }
-    } else if (bal > 0 && years > 0) {
+    } else if (bal > 0 && years > 0 && Math.round(years * 12) >= 1) {
       var n = Math.round(years * 12);
       pmt = r > 0 ? bal * r / (1 - Math.pow(1 + r, -n)) : bal / n;
       left = n;
     }
-    if (short) left = Infinity;
     return { bal: bal, pmt: pmt, r: r, left: left, payoffAge: bal > 0 ? null : undefined };
   }
   // What would still be owed after paying this much for this many years (negative: paid off early).
   function owedAfter(balance, ratePct, payment, years) {
     var r = nn(ratePct) / 1200, n = Math.round(nn(years) * 12), g = Math.pow(1 + r, n);
     return r > 0 ? balance * g - payment * (g - 1) / r : balance - payment * n;
+  }
+  // The most a payment rounded down by up to a dollar can leave owed after this many months.
+  function roundingAllowance(ratePct, years) {
+    var r = nn(ratePct) / 1200, n = Math.round(nn(years) * 12);
+    return r > 0 ? (Math.pow(1 + r, n) - 1) / r : n;
   }
   // Loans whose numbers don't add up: a payment too small to finish in the years left, or one that
   // doesn't cover the interest. The page holds back results until these are fixed.
@@ -104,13 +107,15 @@
       var bal = nn(p.loanBalance), years = nn(p.loanYears), pay = nn(p.loanPayment), r = nn(p.loanRate) / 1200;
       if (!(bal > 0)) return;
       var name = p.name || ("Property " + (i + 1));
+      // Years left that round to less than one month can't hold a payment schedule.
+      if (years > 0 && Math.round(years * 12) < 1) { out.push({ index: i, name: name, kind: "term", years: years }); return; }
       if (!(pay > 0)) {
         if (!(years > 0)) out.push({ index: i, name: name, kind: "missing" });
         return;
       }
       if (pay <= bal * r + 0.005) { out.push({ index: i, name: name, kind: "interest", payment: pay, interest: bal * r }); return; }
       var owed = years > 0 ? owedAfter(bal, p.loanRate, pay, years) : 0;
-      if (owed > pay) {
+      if (owed > Math.min(pay, roundingAllowance(p.loanRate, years))) {
         out.push({ index: i, name: name, kind: "short", payment: pay, years: years, owed: owed, needed: loanPayment(bal, p.loanRate, years) });
       }
     });

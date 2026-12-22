@@ -160,4 +160,4 @@ details summary { cursor: pointer; font-weight: 700; }
 /* Results held back while a loan or the ages need fixing */
 .insight.hold { background: #fff7e6; border: 1px solid #f2c98a; }
 .loan-warn { margin: 10px 0 0; padding: 8px 10px; background: #fff7e6; border: 1px solid #f2c98a; border-radius: 8px; font-size: .88rem; }
-body.results-held .charts { opacity: .35; pointer-events: none; }
+body.results-held .charts { display: none; }

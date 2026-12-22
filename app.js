@@ -352,6 +352,7 @@
     $("#insight").textContent = msg;
     $("#insight").classList.add("hold");
     document.body.classList.add("results-held");
+    ["#incomeChart", "#portfolioChart", "#milestones", "#yearTable"].forEach(function (s) { var e = $(s); if (e) e.innerHTML = ""; });
   }
   function showLoanWarnings(R) {
     $$("[data-warn]").forEach(function (el) { el.hidden = true; el.textContent = ""; });
@@ -359,7 +360,9 @@
       var el = $('[data-warn="' + q.index + '"]');
       if (!el) return;
       el.hidden = false;
-      el.textContent = q.kind === "missing"
+      el.textContent = q.kind === "term"
+        ? "Years left is less than half a month, so no payment schedule fits. Enter the years left on the loan, or clear the box to have the payoff worked out from the payment."
+        : q.kind === "missing"
         ? "This loan has a balance but no monthly payment or years left, so the plan can't tell what it costs. Enter the payment, the years left, or both."
         : q.kind === "interest"
         ? "A payment of " + moneyFull(q.payment) + " a month doesn't cover the " + moneyFull(q.interest) +
