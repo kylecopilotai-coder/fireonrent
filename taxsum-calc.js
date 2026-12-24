@@ -56,7 +56,7 @@
       checks.push("Rent in your monthly history for " + y + " (" + Math.round(histRent).toLocaleString("en-US") + ") differs from rent in the ledger (" +
         Math.round(income).toLocaleString("en-US") + "). One of them may be missing entries.");
     if (leftOut["Capital project"]) checks.push("Capital projects are left out. Big improvements are usually depreciated over years rather than deducted at once. Ask your preparer how to handle them.");
-    checks.push("Depreciation (line 18) isn't figured here. Your preparer works it out from the purchase price, land value and improvements.");
+    checks.push("Depreciation (line 18) isn't figured here. The depreciation and basis tracker on the Tools page works it out from the purchase price, land value and improvements, using this same file.");
 
     return {
       year: Number(year), entries: count, months: monthCount,
