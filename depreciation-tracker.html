@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Rental Property Depreciation Calculator and Basis Tracker | FIRE on Rent</title>
+<meta name="description" content="Free, no login, nothing uploaded. Figure 27.5-year rental depreciation with the mid-month convention, track improvements and adjusted basis, and estimate depreciation recapture.">
+<link rel="canonical" href="https://fireonrent.com/depreciation-tracker.html">
+<!-- No ads, analytics or other outside scripts on this page, on purpose. It makes no network connections. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'self'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%230f766e%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22 font-weight=%22bold%22%3EFR%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="budget.css">
+<link rel="stylesheet" href="tools.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "Rental property depreciation and basis tracker",
+ "url": "https://fireonrent.com/depreciation-tracker.html",
+ "description": "Free, no login, nothing uploaded. Figure 27.5-year rental depreciation with the mid-month convention, track improvements and adjusted basis, and estimate depreciation recapture.",
+ "applicationCategory": "FinanceApplication",
+ "operatingSystem": "Any (runs in a web browser)",
+ "browserRequirements": "Requires JavaScript",
+ "isAccessibleForFree": true,
+ "offers": {
+  "@type": "Offer",
+  "price": "0",
+  "priceCurrency": "USD"
+ },
+ "publisher": {
+  "@type": "Organization",
+  "name": "FIRE on Rent",
+  "url": "https://fireonrent.com/"
+ }
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./">FIRE on <span>Rent</span></a>
+    <nav><a href="./#calculator">Calculator</a><a href="budget.html">Rental budget</a><a class="active" href="tools.html">Tools</a><a href="articles.html">Articles</a></nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>Free rental property depreciation calculator and basis tracker</h1>
+    <p>Figure each year's depreciation for Schedule E line 18, keep a running total of your adjusted basis, and see roughly how much would be taxed back if you sold. Nothing is uploaded.</p>
+  </div>
+</section>
+
+<main class="wrap tool-page">
+  <section class="card file-bar" aria-label="Your budget file">
+    <div class="file-title">
+      <span class="eyebrow">Property</span>
+      <strong id="propTitle">No file loaded</strong>
+    </div>
+    <div class="file-actions">
+      <button type="button" class="primary" id="loadFile">Load my budget file</button>
+      <input type="file" id="filePicker" accept=".fireonrent,application/json" hidden>
+      <button type="button" id="loadSample">Try the sample</button>
+      <button type="button" id="startBlank">Start without a file</button>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" id="saveFile">Download my file</button>
+      <button type="button" id="exportCSV">Download schedule (CSV)</button>
+      <button type="button" id="printBtn">Print</button>
+    </div>
+    <p id="fileStatus" class="file-status" role="status" aria-live="polite">Load the .fireonrent file from the <a href="budget.html">rental budget page</a>, try the sample, or start without a file.</p>
+  </section>
+
+  <section class="card privacy-note">
+    <h2>Where your numbers go</h2>
+    <p>Nowhere. Your file is read on your device and everything is worked out in this browser tab. This page makes no network connections, uses no cookies and keeps nothing. When you're done, download your file: the depreciation details are saved inside your rental budget file, so the budget page and this page share one file.</p>
+  </section>
+
+  <section class="card" id="emptyState">
+    <h2>How it works</h2>
+    <p class="hint">Enter what you paid, your closing costs and how much of the price was land. Capital projects already in the owner ledger of your budget file show up as improvements, and you can add others, like a roof from before you kept the ledger. The page then figures each year's depreciation the way the IRS tables do: 27.5 years for the building and its improvements, starting mid-month, and 5 or 15 years for appliances and land improvements.</p>
+    <p class="tool-note"><strong>These figures are an estimate to help you prepare. Have a tax professional review them before you file.</strong></p>
+  </section>
+
+  <div id="work" hidden>
+    <div class="tool-layout">
+      <section class="card">
+        <h2>The property</h2>
+        <div class="grid" id="basisInputs"></div>
+        <p class="hint small">Starting basis is usually what you paid plus closing costs such as title insurance, recording fees, transfer taxes, legal fees and surveys. Loan costs like points, fire insurance and escrow deposits don't count. If you inherited the property or turned your home into a rental, different rules set the starting basis; ask your preparer.</p>
+        <div class="by-cat" id="basisSummary"></div>
+      </section>
+      <section class="card">
+        <h2>If you sell <small>optional</small></h2>
+        <p class="hint small">Leave this blank to see a running estimate as of the year you pick below. Fill it in to see the year of sale and the gain.</p>
+        <div class="grid" id="saleInputs"></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Improvements</h2>
+      <p class="hint small">Capital projects from your owner ledger are listed first; change their amounts on the budget page. Pick a class for each one: a roof, furnace, water heater or new windows is a building improvement; a stove, refrigerator, carpet or furniture is 5-year property; a fence or paved driveway is 15-year property. Small items your preparer expenses can be set to "Not depreciated here".</p>
+      <div class="table-scroll">
+        <table class="sheet entry" id="improvementTable">
+          <thead><tr><th>Description</th><th>In service</th><th>Cost</th><th>Class</th><th></th></tr></thead>
+          <tbody id="improvementRows"></tbody>
+        </table>
+      </div>
+      <p><button type="button" id="addImprovement">Add an improvement</button></p>
+    </section>
+
+    <div class="tool-layout">
+      <section class="card">
+        <h2>Depreciation <small id="yearLabel"></small></h2>
+        <label class="inline no-print">Tax year <select id="taxYear" aria-label="Tax year"></select></label>
+        <div class="kpis">
+          <div class="kpi"><span id="kpiYearLabel">This year (line 18)</span><strong id="kThisYear">–</strong></div>
+          <div class="kpi"><span>Taken so far</span><strong id="kToDate">–</strong><em>through the end of the year</em></div>
+          <div class="kpi"><span>Adjusted basis</span><strong id="kBasis">–</strong><em>cost, land included, less depreciation</em></div>
+        </div>
+        <div class="table-scroll">
+          <table class="sheet">
+            <thead><tr><th>Item</th><th>Class</th><th>In service</th><th>Basis</th><th>This year</th><th>So far</th><th>Still to go</th></tr></thead>
+            <tbody id="itemRows"></tbody>
+          </table>
+        </div>
+        <p class="tool-note"><strong>These figures are an estimate to help you prepare. Have a tax professional review them before you file.</strong> They follow the regular IRS schedules and don't apply bonus depreciation or section 179. One file is one property; each property is figured on its own.</p>
+      </section>
+      <div>
+        <section class="card">
+          <h2 id="recapTitle">Taxed back if you sold</h2>
+          <p class="hint small" id="recapHint"></p>
+          <ul class="by-cat" id="recapRows"></ul>
+        </section>
+        <section class="card">
+          <h2>Things to check</h2>
+          <ul class="by-cat checks" id="checks"></ul>
+        </section>
+      </div>
+    </div>
+
+    <section class="card">
+      <h2>Year by year</h2>
+      <div class="table-scroll">
+        <table class="sheet">
+          <thead><tr><th>Year</th><th>Building and improvements</th><th>Shorter-life items</th><th>Total</th><th>Taken so far</th><th>Adjusted basis at year end</th></tr></thead>
+          <tbody id="yearRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>The rules this page uses</h2>
+    <ul>
+      <li>A residential rental building, and improvements to it, are depreciated straight line over 27.5 years with the mid-month convention: service starts, and a sale ends, in the middle of the month. Land isn't depreciated.</li>
+      <li>Depreciation starts when the property is first rented or ready to rent, not necessarily on the closing date.</li>
+      <li>If you aren't sure how much of the price was land, the IRS lets you split the cost using the land and total assessed values on your property tax bill.</li>
+      <li>Appliances, carpet and furniture used in the rental are 5-year property, and fences and roads are 15-year property. This page uses the IRS half-year convention percentages for them, and half a year in the year of sale.</li>
+      <li>Depreciation lowers your basis whether or not you claimed it.</li>
+      <li>When you sell, the gain from depreciation on the building and its improvements is taxed at up to 25%. This page estimates it at the full 25%, and estimates depreciation on shorter-life items at the ordinary rate you enter. Both are capped at your actual gain when you enter a sale price.</li>
+    </ul>
+    <p class="hint small">Sources: IRS <a href="https://www.irs.gov/publications/p527" rel="nofollow">Publication 527, Residential Rental Property</a>; IRS <a href="https://www.irs.gov/publications/p946" rel="nofollow">Publication 946, How To Depreciate Property</a> (Table A-1 and Table A-6); IRS <a href="https://www.irs.gov/taxtopics/tc409" rel="nofollow">Topic 409, Capital gains and losses</a>; IRS <a href="https://www.irs.gov/publications/p544" rel="nofollow">Publication 544, Sales and Other Dispositions of Assets</a>. All 2025 editions.</p>
+  </section>
+
+  <p class="fine">Want the rest of the year's numbers by Schedule E line? Load the same file on the <a href="rental-tax-summary.html">Schedule E summary</a>.</p>
+  <p class="fine">A planning aid, not tax or investment advice. These figures are an estimate to help you prepare. Have a tax professional review them before you file. Tax rules change; this page follows the 2025 IRS publications.</p>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>FIRE on Rent tools run in your browser. Results are estimates, not financial, tax or legal advice.</p>
+    <p><a href="./">Calculator</a> · <a href="budget.html">Rental budget</a> · <a href="tools.html">Tools</a> · <a href="articles.html">Articles</a> · <a href="about.html">About</a> · <a href="contact.html">Contact</a> · <a href="privacy.html">Privacy policy</a></p>
+  </div>
+</footer>
+
+<script src="toolkit.js"></script>
+<script src="fileio.js"></script>
+<script src="budgetcalc.js"></script>
+<script src="depreciation-calc.js"></script>
+<script src="depreciation-tracker.js"></script>
+</body>
+</html>
