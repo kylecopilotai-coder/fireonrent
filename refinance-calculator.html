@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rental Property Refinance Break-Even Calculator | FIRE on Rent</title>
+<meta name="description" content="Free, no signup, runs in your browser. Should you refinance a rental? See the monthly change, the break-even month, total interest both ways and what a new 30-year clock does to your retirement.">
+<link rel="canonical" href="https://fireonrent.com/refinance-calculator.html">
+<!-- No ads, analytics or other outside scripts on this page, on purpose. It makes no network connections. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'self'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%230f766e%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22 font-weight=%22bold%22%3EFR%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="budget.css">
+<link rel="stylesheet" href="tools.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "Rental property refinance break-even calculator",
+ "url": "https://fireonrent.com/refinance-calculator.html",
+ "description": "Free, no signup, runs in your browser. Should you refinance a rental? See the monthly change, the break-even month, total interest both ways and what a new 30-year clock does to your retirement.",
+ "applicationCategory": "FinanceApplication",
+ "operatingSystem": "Any (runs in a web browser)",
+ "browserRequirements": "Requires JavaScript",
+ "isAccessibleForFree": true,
+ "offers": {
+  "@type": "Offer",
+  "price": "0",
+  "priceCurrency": "USD"
+ },
+ "publisher": {
+  "@type": "Organization",
+  "name": "FIRE on Rent",
+  "url": "https://fireonrent.com/"
+ }
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./">FIRE on <span>Rent</span></a>
+    <nav><a href="./#calculator">Calculator</a><a href="budget.html">Rental budget</a><a class="active" href="tools.html">Tools</a><a href="articles.html">Articles</a></nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>Rental property refinance break-even calculator</h1>
+    <p>Compare a rental's current mortgage with a refinance. See the change in the monthly payment, the month the refinance truly pays for itself, the interest both ways, and what starting a new loan clock does to the day you retire.</p>
+  </div>
+</section>
+
+<main class="wrap tool-page">
+<section class="card file-bar" aria-label="Your file">
+    <div class="file-title">
+      <span class="eyebrow">Your numbers</span>
+      <strong>Refinance break-even</strong>
+    </div>
+    <div class="file-actions">
+      <button type="button" class="primary" id="downloadFile">Download my file</button>
+      <button type="button" id="loadFile">Load my file</button>
+      <input type="file" id="filePicker" accept=".fireonrent,application/json" hidden>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" id="loadSample">Load the example</button>
+      <button type="button" id="startBlank">Start blank</button>
+    </div>
+    <p id="fileStatus" class="file-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="card privacy-note">
+    <h2>Where your numbers go</h2>
+    <p>Nowhere. The math runs in this browser tab, and this page makes no network connections, uses no cookies and keeps nothing. <strong>Download my file</strong> puts a small <code>.fireonrent</code> file on your own device, and <strong>Load my file</strong> reads it back there. If you press <strong>Use my calculator plan</strong>, this page reads the plan the FIRE on Rent calculator already keeps in this browser, and never changes it.</p>
+  </section>
+
+  <div class="tool-layout">
+    <div>
+      <section class="card">
+        <h2><span class="step">1</span> The loan you have now</h2>
+        <div class="grid" id="currentInputs"></div>
+        <p class="hint small">Principal and interest: <strong id="payNow">–</strong></p>
+      </section>
+      <section class="card">
+        <h2><span class="step">2</span> The refinance</h2>
+        <div class="grid" id="newInputs"></div>
+        <p class="hint small">New loan: <strong id="newBal">–</strong> at <strong id="payNew">–</strong> principal and interest.</p>
+      </section>
+      <section class="card">
+        <h2><span class="step">3</span> How to compare</h2>
+        <div class="grid" id="assumeInputs"></div>
+        <p class="hint small">Both paths spend the same cash each month. Whichever loan costs less that month, the difference is invested at your return, and cash you take out is counted as invested too. So the comparison weighs what you'd owe and what you'd have, not only the payment.</p>
+      </section>
+    </div>
+    <div>
+      <section class="card result-card">
+        <h2>Does the refinance pay off?</h2>
+        <p class="big-answer" id="answer"></p>
+        <div class="kpis">
+          <div class="kpi"><span>Monthly payment change</span><strong id="kChange">–</strong></div>
+          <div class="kpi"><span>Truly ahead from</span><strong id="kBreakEven">–</strong></div>
+          <div class="kpi"><span>Costs covered by the savings</span><strong id="kSimple">–</strong></div>
+        </div>
+        <p class="hint small" id="beNote"></p>
+        <div class="chart-box" id="chart"></div>
+        <div class="legend"><span class="ka">How far the refinance is ahead (+) or behind (−)</span></div>
+        <div class="table-scroll">
+          <table class="sheet">
+            <thead><tr><th></th><th>Keep the loan</th><th>Refinance</th></tr></thead>
+            <tbody>
+              <tr><td>Principal and interest</td><td id="tPayA">–</td><td id="tPayB">–</td></tr>
+              <tr><td>Paid off in</td><td id="tOffA">–</td><td id="tOffB">–</td></tr>
+              <tr><td>Interest over the whole loan</td><td id="tIntA">–</td><td id="tIntB">–</td></tr>
+              <tr><td id="tIntHLabel">Interest while you keep it</td><td id="tIntHA">–</td><td id="tIntHB">–</td></tr>
+              <tr><td id="tBalLabel">Still owed at the end</td><td id="tBalA">–</td><td id="tBalB">–</td></tr>
+              <tr><td>Invested from the difference</td><td id="tInvA">–</td><td id="tInvB">–</td></tr>
+              <tr class="total"><td>Investments minus loan</td><td id="tNetA">–</td><td id="tNetB">–</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="card" id="retireCard">
+    <h2><span class="step">4</span> What it does to your retirement</h2>
+    <div class="grid" id="retireInputs"></div>
+    <p class="big-answer" id="retireAnswer"></p>
+    <div class="table-scroll" id="retireTableBox">
+      <table class="sheet">
+        <thead><tr><th>On the day you retire</th><th>Keep the loan</th><th>Refinance</th></tr></thead>
+        <tbody>
+          <tr><td>Monthly payment still due</td><td id="rPayA">–</td><td id="rPayB">–</td></tr>
+          <tr><td>Loan still owed</td><td id="rBalA">–</td><td id="rBalB">–</td></tr>
+          <tr><td>Savings needed to cover the payments left</td><td id="rPvA">–</td><td id="rPvB">–</td></tr>
+          <tr><td>Invested from the difference</td><td id="rInvA">–</td><td id="rInvB">–</td></tr>
+          <tr class="total"><td>Invested minus savings needed</td><td id="rNetA">–</td><td id="rNetB">–</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="hint small">The savings needed is today's value, at your return, of the payments left on each loan. It's how the FIRE on Rent calculator counts a loan in your FI number: each payment only until the loan is paid off.</p>
+
+    <h3>Check it against your calculator plan</h3>
+    <p class="hint">If you've set up your plan in the <a href="./#calculator">FIRE on Rent calculator</a> in this browser, pick the property and see your retirement age both ways, with everything else in your plan counted.</p>
+    <div class="file-actions">
+      <button type="button" id="usePlan">Use my calculator plan</button>
+      <label class="inline" id="propPickBox" hidden>Property <select id="propPick"></select></label>
+      <button type="button" id="fillFromPlan" hidden>Fill step 1 from this property</button>
+    </div>
+    <p id="planStatus" class="file-status" role="status" aria-live="polite"></p>
+    <div class="table-scroll" id="planTableBox" hidden>
+      <table class="sheet">
+        <thead><tr><th>Your calculator plan</th><th>Keep the loan</th><th>Refinance</th></tr></thead>
+        <tbody>
+          <tr class="total"><td>Age you could retire</td><td id="pAgeA">–</td><td id="pAgeB">–</td></tr>
+          <tr><td>FI number</td><td id="pFiA">–</td><td id="pFiB">–</td></tr>
+          <tr><td>This loan's last payment at age</td><td id="pOffA">–</td><td id="pOffB">–</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="hint small" id="planNote"></p>
+  </section>
+
+  <section class="card">
+    <h2>Year by year</h2>
+    <div class="table-scroll">
+      <table class="sheet">
+        <thead><tr><th></th><th>Loan left</th><th>Invested</th><th>Net</th><th>Loan left</th><th>Invested</th><th>Net</th><th>Refinance ahead by</th></tr>
+        <tr><th></th><th colspan="3">Keep the loan</th><th colspan="3">Refinance</th><th></th></tr></thead>
+        <tbody id="yearRows"></tbody>
+      </table>
+    </div>
+    <p class="hint small">Thinking about paying the rental off instead? Try <a href="mortgage-payoff-vs-invest.html">pay off the mortgage or invest</a>.</p>
+  </section>
+
+  <p class="fine">A planning aid, not tax, lending or investment advice. Returns here are steady and assumed; real returns go up and down. Lenders' fees, points and escrow vary, so use the closing costs on your loan estimate. On a rental, points and loan costs are usually deducted a little each year over the new loan instead of all at once, and that isn't counted here; mortgage interest is, at the tax rate you enter. The example numbers are made up.</p>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>FIRE on Rent tools run in your browser. Results are estimates, not financial, tax or legal advice.</p>
+    <p><a href="./">Calculator</a> · <a href="budget.html">Rental budget</a> · <a href="tools.html">Tools</a> · <a href="articles.html">Articles</a> · <a href="about.html">About</a> · <a href="contact.html">Contact</a> · <a href="privacy.html">Privacy policy</a></p>
+  </div>
+</footer>
+
+<script src="toolkit.js"></script>
+<script src="fileio.js"></script>
+<script src="taxdata.js"></script>
+<script src="calc.js"></script>
+<script src="refinance-calc.js"></script>
+<script src="refinance-calculator.js"></script>
+</body>
+</html>

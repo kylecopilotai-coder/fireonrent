@@ -223,7 +223,9 @@
       var startBal = portfolio, withdrawal = 0;
       if (!retired) {
         // Savings include today's rental cash flow; once a loan is paid off, its payment is saved too.
-        portfolio = portfolio * (1 + r) + num(S.savings) * f + freed + homeFreed;
+        // S.savingsChangeFixed (fixed dollars a year, not raised with inflation) is set only by the
+        // refinance tool, for a loan payment that changes; plans from the calculator don't have it.
+        portfolio = portfolio * (1 + r) + num(S.savings) * f + num(S.savingsChangeFixed) + freed + homeFreed;
       } else {
         withdrawal = need;
         portfolio = (portfolio - need + surplus) * (1 + r);
