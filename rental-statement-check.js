@@ -27,14 +27,22 @@
   });
 
   // ---- Statement -------------------------------------------------------------
+  var stmtLabel = "";
+  // How many rows were read, not counting a header row of column names.
+  function stmtReadStatus() {
+    var n = rows.length - (map.hasHeader ? 1 : 0);
+    T.status($("#stmtStatus"), "Read " + stmtLabel + " on your device: " + n + (n === 1 ? " row" : " rows") +
+      (map.hasHeader ? " below the column names" : "") + ". Check the columns below.", "ok");
+  }
   function setStatement(text, label) {
     rows = M.parseCSV(text);
     if (!rows.length) { T.status($("#stmtStatus"), "That statement has no rows that could be read.", "err"); rows = null; return; }
     var g = M.guessColumns(rows[0]);
     map = { date: g.date, description: g.description, amount: g.amount, moneyIn: g.moneyIn, moneyOut: g.moneyOut, hasHeader: g.hasHeader,
       dateOrder: "mdy", flip: false };
+    stmtLabel = label;
     buildMapping();
-    T.status($("#stmtStatus"), "Read " + label + " on your device: " + rows.length + " rows. Check the columns below.", "ok");
+    stmtReadStatus();
     run();
   }
   $("#loadStmt").addEventListener("click", function () { $("#stmtPicker").value = ""; $("#stmtPicker").click(); });
@@ -72,7 +80,7 @@
     var box = T.clear($("#mapping"));
     $("#mapCard").hidden = false;
     var hdr = h("input", { type: "checkbox" }); hdr.checked = map.hasHeader;
-    hdr.addEventListener("change", function () { map.hasHeader = hdr.checked; buildMapping(); run(); });
+    hdr.addEventListener("change", function () { map.hasHeader = hdr.checked; buildMapping(); stmtReadStatus(); run(); });
     box.appendChild(colSelect("date", "Date column", false));
     box.appendChild(colSelect("description", "Description column", true));
     box.appendChild(colSelect("amount", "Amount column (one column, + and -)", true));

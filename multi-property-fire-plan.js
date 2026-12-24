@@ -124,7 +124,7 @@
     $("#cashShare").textContent = r.coverToday == null ? "" : "covers " + Math.round(r.coverToday * 100) + "% of your spending today";
     var ap = $("#afterPayoff");
     if (R.afterPayoff && Number(pl.spending) > 0) {
-      ap.textContent = "Once every loan is paid off, at age " + R.afterPayoff.age + ", you'd need about " + money(Math.max(0, R.afterPayoff.fiNumberReal)) +
+      ap.textContent = "Once every loan is paid off, after the last payment at age " + (R.afterPayoff.age - 1) + ", you'd need about " + money(Math.max(0, R.afterPayoff.fiNumberReal)) +
         " in today's dollars, since the rentals' full cash after costs, about " + Math.round(r.coverAfterPayoff * 100) + "% of today's spending, would be yours.";
     } else ap.textContent = "";
     var tb = T.clear($("#propRows"));

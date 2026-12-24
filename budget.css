@@ -25,7 +25,9 @@ button.primary:hover { background: var(--brand-2); color: #fff; }
 .tab:hover { color: var(--brand); }
 
 .budget-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; align-items: start; }
-#panel-ledger .budget-layout { grid-template-columns: minmax(0, 2.2fr) minmax(260px, 1fr); }
+/* The ledger has nine columns, so it gets the full width; the totals and Schedule E cards sit side by side below it. */
+#panel-ledger .budget-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+#panel-ledger .budget-layout > :first-child { grid-column: 1 / -1; }
 .unit-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; margin-bottom: 10px; }
 .unit-row button { margin-bottom: 2px; }
 
@@ -52,7 +54,8 @@ button.primary:hover { background: var(--brand-2); color: #fff; }
 .sheet.entry input.money { text-align: right; width: 110px; }
 .sheet.entry input[type="month"] { min-width: 150px; }
 .sheet.entry input[type="date"] { min-width: 150px; }
-#ledgerTable td:nth-child(4) input { min-width: 220px; }
+#ledgerTable td:nth-child(4) input { min-width: 64px; }
+#ledgerTable td:nth-child(5) input { min-width: 160px; }
 #historyTable td:nth-last-child(2) input { min-width: 180px; }
 
 label.inline { flex-direction: row; align-items: center; gap: 8px; }
