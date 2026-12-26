@@ -49,8 +49,27 @@
       var n = num(v);
       return n == null ? "" : n.toLocaleString("en-US", { maximumFractionDigits: 2 });
     };
+    // Put commas in a money box while the visitor types (1,000,000), keeping the cursor
+    // in the same place among the digits. Same rules as the FIRE on Rent calculator.
+    api.liveCommas = function (el, signed) {
+      var keep = signed ? /[0-9.\-]/ : /[0-9.]/;
+      var pos = el.selectionStart == null ? el.value.length : el.selectionStart;
+      var before = el.value.slice(0, pos).split("").filter(function (c) { return keep.test(c); }).length;
+      var raw = el.value.split("").filter(function (c) { return keep.test(c); }).join("");
+      var neg = signed && raw.charAt(0) === "-";
+      raw = raw.replace(/-/g, "");
+      var parts = raw.split(".");
+      var out = (neg ? "-" : "") + (parts[0] ? Number(parts[0]).toLocaleString("en-US") : (parts.length > 1 ? "0" : "")) +
+        (parts.length > 1 ? "." + parts.slice(1).join("").slice(0, 2) : "");
+      if (out === el.value) return;
+      el.value = out;
+      var n = 0, i = 0;
+      while (i < out.length && n < before) { if (keep.test(out.charAt(i))) n++; i++; }
+      try { el.setSelectionRange(i, i); } catch (e) {}
+    };
     // A number box bound to obj[key]. kind: "money" (commas) or "number".
-    // Stores a number, or "" when blank.
+    // Stores a number, or "" when blank. Money boxes add their commas as you type when
+    // opts.live is set or the page sets Toolkit.liveMoney = true; otherwise when you leave the box.
     api.field = function (obj, key, label, opts) {
       opts = opts || {};
       var h = api.h;
@@ -60,6 +79,7 @@
         : { type: "number", step: opts.step || "any", min: opts.min, max: opts.max, value: obj[key] == null ? "" : obj[key] });
       inp.dataset.k = key;
       inp.addEventListener("input", function () {
+        if (isMoney && (opts.live || api.liveMoney)) api.liveCommas(inp, opts.signed);
         var n = isMoney ? num(inp.value) : (inp.value === "" ? null : Number(inp.value));
         obj[key] = n == null || !isFinite(n) ? "" : n;
         if (opts.onChange) opts.onChange(key);

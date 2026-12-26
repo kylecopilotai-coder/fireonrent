@@ -61,3 +61,6 @@ textarea.paste { width: 100%; font: .85rem/1.4 ui-monospace, SFMono-Regular, Men
 @media (max-width: 600px) { .kpis.four { grid-template-columns: 1fr 1fr; } }
 a.button { display: inline-block; background: var(--brand); color: #fff; font-weight: 600; text-decoration: none; border-radius: 8px; padding: 8px 14px; }
 a.button:hover { background: var(--brand-2); color: #fff; }
+.chart-box .l-c { fill: none; stroke: #7c3aed; stroke-width: 2.5; stroke-dasharray: 2 4; }
+.legend .kc::before { content: ""; display: inline-block; width: 18px; height: 3px; margin-right: 6px; vertical-align: middle; background: #7c3aed; }
+.chart-box .mark { fill: var(--ink); font-size: 11px; font-weight: 600; }

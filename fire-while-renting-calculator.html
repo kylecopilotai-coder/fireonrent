@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FIRE While Renting Calculator: Plan for Rising Rent | FIRE on Rent</title>
+<meta name="description" content="Free, no signup, runs in your browser. See when you could retire early as a renter, how much rent rising faster than inflation pushes that back, what a cheaper move is worth, and a quick rent-or-buy check.">
+<link rel="canonical" href="https://fireonrent.com/fire-while-renting-calculator.html">
+<!-- No ads, analytics or other outside scripts on this page, on purpose. It makes no network connections. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'self'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%230f766e%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22 font-weight=%22bold%22%3EFR%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="budget.css">
+<link rel="stylesheet" href="tools.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "FIRE while renting calculator",
+ "url": "https://fireonrent.com/fire-while-renting-calculator.html",
+ "description": "Free, no signup, runs in your browser. See when you could retire early as a renter, how much rent rising faster than inflation pushes that back, what a cheaper move is worth, and a quick rent-or-buy check.",
+ "applicationCategory": "FinanceApplication",
+ "operatingSystem": "Any (runs in a web browser)",
+ "browserRequirements": "Requires JavaScript",
+ "isAccessibleForFree": true,
+ "offers": {
+  "@type": "Offer",
+  "price": "0",
+  "priceCurrency": "USD"
+ },
+ "publisher": {
+  "@type": "Organization",
+  "name": "FIRE on Rent",
+  "url": "https://fireonrent.com/"
+ }
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./">FIRE on <span>Rent</span></a>
+    <nav><a href="./#calculator">Calculator</a><a href="budget.html">Rental budget</a><a class="active" href="tools.html">Tools</a><a href="articles.html">Articles</a></nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>FIRE while renting calculator</h1>
+    <p>See when you could retire early as a renter, then see what happens if your rent keeps rising faster than inflation. Add a cheaper place you might move to, and check whether renting or buying makes more sense where you live. It goes with the guide <a href="fire-while-renting.html">FIRE while renting</a>.</p>
+  </div>
+</section>
+
+<main class="wrap tool-page">
+  <section class="card file-bar" aria-label="Your file">
+    <div class="file-title">
+      <span class="eyebrow">Your numbers</span>
+      <strong>FIRE while renting</strong>
+    </div>
+    <div class="file-actions">
+      <button type="button" class="primary" id="downloadFile">Download my file</button>
+      <button type="button" id="loadFile">Load my file</button>
+      <input type="file" id="filePicker" accept=".fireonrent,application/json" hidden>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" id="loadSample">Load the example</button>
+      <button type="button" id="startBlank">Start blank</button>
+    </div>
+    <p id="fileStatus" class="file-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="card privacy-note">
+    <h2>Where your numbers go</h2>
+    <p>Nowhere. The math runs in this browser tab, and this page makes no network connections, uses no cookies and keeps nothing. <strong>Download my file</strong> puts a small <code>.fireonrent</code> file on your own device, and <strong>Load my file</strong> reads it back there.</p>
+  </section>
+
+  <div class="tool-layout">
+    <div>
+      <section class="card">
+        <h2><span class="step">1</span> You and your savings</h2>
+        <div class="grid" id="youInputs"></div>
+      </section>
+      <section class="card">
+        <h2><span class="step">2</span> Your rent and spending</h2>
+        <div class="grid" id="rentInputs"></div>
+        <p class="hint small">Spending now: <strong id="spendNow">–</strong> a year, rent included. Everything here is in today's dollars.</p>
+      </section>
+      <section class="card">
+        <h2><span class="step">3</span> A cheaper move <small>(optional)</small></h2>
+        <div class="grid" id="moveInputs"></div>
+        <p class="hint small">Leave the rent blank if you don't plan to move. The move uses rent rising faster too, starting from what the new place rents for today.</p>
+      </section>
+    </div>
+    <div>
+      <section class="card result-card">
+        <h2>When could you retire?</h2>
+        <p class="big-answer" id="answer"></p>
+        <div class="kpis">
+          <div class="kpi"><span>FIRE number today</span><strong id="kFi">–</strong><em id="kFiNote"></em></div>
+          <div class="kpi"><span>Rent keeps pace</span><strong id="kFlat">–</strong><em>retirement age</em></div>
+          <div class="kpi"><span id="kRiseLabel">Rent rises faster</span><strong id="kRise">–</strong><em>retirement age</em></div>
+        </div>
+        <p class="hint small" id="cushionNote"></p>
+        <div class="chart-box" id="chart"></div>
+        <div class="legend" id="legend"><span class="ka">Rent keeps pace</span><span class="kb" id="legB">Rent rises faster</span><span class="kc" id="legC" hidden>Rises faster, and you move</span></div>
+        <div class="table-scroll">
+          <table class="sheet">
+            <thead><tr><th></th><th>Rent keeps pace</th><th id="thRise">Rent rises faster</th><th id="thMove" hidden>Rises faster, and you move</th></tr></thead>
+            <tbody>
+              <tr class="total"><td>Age you could retire</td><td id="sAgeA">–</td><td id="sAgeB">–</td><td id="sAgeC" hidden>–</td></tr>
+              <tr><td>Savings then</td><td id="sSavA">–</td><td id="sSavB">–</td><td id="sSavC" hidden>–</td></tr>
+              <tr><td>Rent in your first year retired</td><td id="sRentA">–</td><td id="sRentB">–</td><td id="sRentC" hidden>–</td></tr>
+              <tr><td>Spending in your first year retired</td><td id="sSpendA">–</td><td id="sSpendB">–</td><td id="sSpendC" hidden>–</td></tr>
+              <tr><td id="sFiLabel">FIRE number at that age</td><td id="sFiA">–</td><td id="sFiB">–</td><td id="sFiC" hidden>–</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="hint small">The retirement age is the first age your savings would last to the age you plan to, at a steady return. The FIRE number is the rule of thumb: spending divided by your withdrawal rate. Before you retire, rent that rises faster than inflation comes out of what you save, since pay usually rises with prices, not with your rent.</p>
+        <p class="hint small" id="moveNote"></p>
+      </section>
+    </div>
+  </div>
+
+  <section class="card">
+    <h2>Your rent over time, in today's dollars</h2>
+    <div class="table-scroll">
+      <table class="sheet">
+        <thead><tr><th>Years from now</th><th>Age</th><th>Rent keeps pace</th><th id="rtRise">Rent rises faster</th><th>Extra rent that year</th></tr></thead>
+        <tbody id="rentRows"></tbody>
+      </table>
+    </div>
+    <p class="hint small">A slow creep, not a cliff. You can cover it by carrying a little extra savings, planning a move to a cheaper area later on, or keeping some flexible spending you could trim if rent climbs.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">4</span> Rent or buy check <small>(optional)</small></h2>
+    <div class="grid" id="buyInputs"></div>
+    <p class="big-answer" id="buyAnswer"></p>
+    <div class="table-scroll" id="buyTableBox" hidden>
+      <table class="sheet">
+        <thead><tr><th></th><th>You, renting</th><th>Owning it, paid off</th></tr></thead>
+        <tbody>
+          <tr><td>Housing cost per year</td><td id="bHouseA">–</td><td id="bHouseB">–</td></tr>
+          <tr><td>Everything else per year</td><td id="bOtherA">–</td><td id="bOtherB">–</td></tr>
+          <tr><td>Yearly spending</td><td id="bSpendA">–</td><td id="bSpendB">–</td></tr>
+          <tr><td id="bInvLabel">Invested savings needed</td><td id="bInvA">–</td><td id="bInvB">–</td></tr>
+          <tr><td>Home equity</td><td id="bEqA">–</td><td id="bEqB">–</td></tr>
+          <tr class="total"><td>Total wealth needed</td><td id="bTotA">–</td><td id="bTotB">–</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="hint small" id="buyNote"></p>
+  </section>
+
+  <section class="card">
+    <h2>Own rentals too?</h2>
+    <p class="hint">If you collect rent from properties you own, use the <a href="./#calculator">FIRE on Rent calculator</a>, which counts each rental's cash flow, mortgage payoffs and taxes. Put your own rent inside yearly spending there.</p>
+  </section>
+
+  <p class="fine">A planning aid, not tax or investment advice. Returns here are steady and assumed; real returns go up and down, so pick a cautious one. Taxes on withdrawals aren't counted. Rent growth is an assumption too: a single lease renewal can jump much more than any yearly average. The rent-or-buy check uses the rent-to-price test described by Early Retirement Now and ignores mortgages, so it's a starting point, not an answer. The example numbers are made up.</p>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>FIRE on Rent tools run in your browser. Results are estimates, not financial, tax or legal advice.</p>
+    <p><a href="./">Calculator</a> · <a href="budget.html">Rental budget</a> · <a href="tools.html">Tools</a> · <a href="articles.html">Articles</a> · <a href="about.html">About</a> · <a href="contact.html">Contact</a> · <a href="privacy.html">Privacy policy</a></p>
+  </div>
+</footer>
+
+<script src="toolkit.js"></script>
+<script src="fileio.js"></script>
+<script src="renter-calc.js"></script>
+<script src="fire-while-renting-calculator.js"></script>
+</body>
+</html>
