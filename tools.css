@@ -64,3 +64,4 @@ a.button:hover { background: var(--brand-2); color: #fff; }
 .chart-box .l-c { fill: none; stroke: #7c3aed; stroke-width: 2.5; stroke-dasharray: 2 4; }
 .legend .kc::before { content: ""; display: inline-block; width: 18px; height: 3px; margin-right: 6px; vertical-align: middle; background: #7c3aed; }
 .chart-box .mark { fill: var(--ink); font-size: 11px; font-weight: 600; }
+.hero a { color: #fff; text-decoration: underline; }

@@ -53,7 +53,8 @@
     var series = [{ rows: res.flat.rows, cls: "l-a" }, { rows: res.rising.rows, cls: "l-b" }];
     if (res.move) series.push({ rows: res.move.rows, cls: "l-c" });
     var all = []; series.forEach(function (s) { s.rows.forEach(function (r) { all.push(r.portfolioStart); }); });
-    var max = Math.max.apply(null, all.concat([1])), first = series[0].rows[0].age, last = series[0].rows[series[0].rows.length - 1].age;
+    var top = Math.max.apply(null, all.concat([1])), step = Math.pow(10, Math.floor(Math.log10(top)));
+    var max = [1, 2, 2.5, 5, 10].map(function (m) { return m * step; }).filter(function (v) { return v >= top; })[0], first = series[0].rows[0].age, last = series[0].rows[series[0].rows.length - 1].age;
     var W = 640, H = 240, L = 72, Rt = 12, Tp = 12, Bt = 28;
     var xs = function (a) { return L + (W - L - Rt) * ((a - first) / ((last - first) || 1)); };
     var ys = function (v) { return Tp + (H - Tp - Bt) * (1 - v / max); };
@@ -88,7 +89,7 @@
     var spend = (Number(x.rentMonthly) || 0) * 12 + (Number(x.otherSpending) || 0);
     $("#spendNow").textContent = money(spend);
     var rise = Number(x.excessPct) || 0, riseLbl = rise > 0 ? "Rent rises " + pctPts(rise) + " faster" : "Rent rises faster (0%)";
-    $("#kRiseLabel").textContent = riseLbl; $("#thRise").textContent = riseLbl; $("#legB").textContent = riseLbl; $("#rtRise").textContent = riseLbl;
+    $("#kRiseLabel").textContent = riseLbl; $("#thRise").textContent = rise > 0 ? "Rises " + pctPts(rise) + " faster" : "Rises faster (0%)"; $("#legB").textContent = riseLbl; $("#rtRise").textContent = riseLbl;
     var hasMove = !!res.move;
     ["#thMove", "#sAgeC", "#sSavC", "#sRentC", "#sSpendC", "#sFiC", "#legC"].forEach(function (s) { $(s).hidden = !hasMove; });
     renderBuy(res);
